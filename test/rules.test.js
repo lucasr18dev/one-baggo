@@ -5,6 +5,7 @@ import { DAYS, GLOBAL_SEALS } from '../js/days.js';
 import { state } from '../js/state.js';
 import { TAGS } from '../js/art.js';
 import { ICONS } from '../js/icons.js';
+import { PHOTOS } from '../js/scenes.js';
 import {
   setupAct, setupTen, setPlaced, canPlace, evaluate, kiSolved, extrasCount, rotateCells,
   pickTen, dailyTrip, closeTen, place, takeOut, rotate, canRotate, undo, nearestFit, fitCovering, blocker, suggestMove
@@ -196,4 +197,9 @@ test('todo ícone usado existe em js/icons.js', () => {
   const defs = DAYS.flatMap(d => [...Object.values(d.items), ...d.seals]);
   const names = [...defs, ...GLOBAL_SEALS, ...Object.values(TAGS)].map(x => x.icon);
   for (const name of names) assert.ok(ICONS[name], name);
+});
+
+test('todo dia tem cena, e toda foto existe em img/scenes', () => {
+  for (const d of DAYS) assert.ok(PHOTOS[d.id], d.id);
+  for (const src of Object.values(PHOTOS)) assert.ok(existsSync(new URL('../' + src, import.meta.url)), src);
 });

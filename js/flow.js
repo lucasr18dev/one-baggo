@@ -56,7 +56,7 @@ export function advance() {
 function enterTen() {
   SFX.stamp();
   setupTen();
-  $('tenScene').innerHTML = sceneSvg(day().id);
+  $('tenScene').innerHTML = sceneSvg(day().id, ten().id);
   $('tenTitle').textContent = ten().name;
   $('tenText').innerHTML = `${ten().story}<br><br><b>${ten().effect}</b>`;
   renderAll();

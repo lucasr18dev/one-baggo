@@ -100,7 +100,7 @@ export function openKetsu() {
 
   const hidden = d.seals.filter(s => !album.has(s.id)).length;
 
-  $('ketsuScene').innerHTML = sceneSvg(d.id);
+  $('ketsuScene').innerHTML = sceneSvg(d.id, ten().id);
   $('ketsuTitle').textContent = state.sacrificed.length ? 'Embarcou com histórias.' : 'Embarque sem cortes!';
   $('ketsuMini').innerHTML = bagSvg();
   renderStamps(earned, newIds);
