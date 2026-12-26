@@ -26,7 +26,7 @@ export function saveAlbum() {
 
 // O título já vem escrito no badge; o arquivo leva o id do selo.
 export const sealHtml = s =>
-  `<img src="img/badges/${s.id}.webp" alt="${s.title}" width="288" height="288"><span>${s.desc}</span>`;
+  `<img src="img/badges/${s.id}.webp" alt="${s.title}" width="240" height="328"><span>${s.desc}</span>`;
 
 // O ícone é a pista: aponta o item, sem contar a história.
 export const hiddenSeals = d => `<div class="clues">${d.seals
