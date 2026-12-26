@@ -1,5 +1,6 @@
 import { DAYS } from './days.js';
 import { state } from './state.js';
+import { dailyTrip } from './rules.js';
 import { startDay, advance, applyExample, revealTwist } from './flow.js';
 import { initInput, rotateSelected, removeSelected, undoMove } from './input.js';
 import { showHint } from './hint.js';
@@ -9,13 +10,13 @@ import { svgIcon } from './art.js';
 import { SFX } from './audio.js';
 import { $, el } from './dom.js';
 
-function leaveKetsu(idx, act) {
+function leaveKetsu(...trip) {
   $('ketsuDialog').close();
-  startDay(idx, act);
+  startDay(...trip);
 }
 
 function renderMute() {
-  $('btnMute').innerHTML = svgIcon(SFX.enabled ? 'sound' : 'mute');
+  $('btnMute').innerHTML = svgIcon(SFX.enabled ? 'volume-2' : 'volume-x');
   $('btnMute').setAttribute('aria-label', SFX.enabled ? 'Desligar som' : 'Ligar som');
 }
 
@@ -31,8 +32,8 @@ $('tenDialog').onclose = revealTwist;
 
 $('ketsuDialog').oncancel = e => e.preventDefault();
 $('ketsuBody').onclick = e => { if (!e.target.closest('button')) revealAllSeals(); };
-$('btnReplay').onclick = () => leaveKetsu(state.dayIdx, 'sho');
-$('btnNextDay').onclick = () => leaveKetsu((state.dayIdx + 1) % DAYS.length, 'ki');
+$('btnReplay').onclick = () => leaveKetsu(state.dayIdx, 'sho', state.tenIdx);
+$('btnNextDay').onclick = () => leaveKetsu((state.dayIdx + 1) % DAYS.length);
 $('btnCopy').onclick = () => {
   // execCommand em vez de navigator.clipboard: funciona também em http pela rede local.
   const ta = el('offscreen', '', 'textarea');
@@ -61,7 +62,7 @@ $('btnClearAlbum').onclick = () => {
 };
 
 $('btnTrips').onclick = () => { armClear(false); renderTrips(); $('tripsDialog').showModal(); };
-$('btnCloseTrips').innerHTML = svgIcon('close');
+$('btnCloseTrips').innerHTML = svgIcon('x');
 $('btnCloseTrips').onclick = () => $('tripsDialog').close();
 $('btnExample').onclick = () => { $('tripsDialog').close(); applyExample(); };
 $('tripsList').onclick = e => {
@@ -72,6 +73,15 @@ $('tripsList').onclick = e => {
   startDay(Number(btn.dataset.day));
 };
 
+$('btnCredits').onclick = () => $('creditsDialog').showModal();
+$('btnCloseCredits').innerHTML = svgIcon('x');
+
+$('btnDaily').onclick = () => {
+  const { dayIdx, tenIdx } = dailyTrip();
+  $('home').remove();
+  $('app').hidden = false;
+  initInput();
+  startDay(dayIdx, 'ki', tenIdx);
+};
+
 renderMute();
-initInput();
-startDay(0);

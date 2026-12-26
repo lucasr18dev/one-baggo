@@ -26,7 +26,7 @@ function slot(id, cls = '', note = '') {
 export function renderPanel() {
   const tray = $('tray');
   if (state.act === 'ten') {
-    const slots = [...state.pending.map(id => slot(id, 'must', 'Entra')), ...state.sacrificed.map(id => slot(id, 'left', 'Fica'))];
+    const slots = [...state.pending.map(id => isBase(id) ? slot(id, 'must', 'Entra') : slot(id)), ...state.sacrificed.map(id => slot(id, 'left', 'Fica'))];
     if (slots.length < 4) {
       const free = el('tray-empty', 'Arraste para cá o que vai ficar para trás');
       free.style.gridColumn = `span ${4 - slots.length}`;

@@ -1,8 +1,8 @@
-import { state, day, itemDef } from './state.js';
-import { cellsOf, extrasCount, isDead } from './rules.js';
-import { pieceColor } from './art.js';
+import { state, day, ten, itemDef } from './state.js';
+import { cellsOf, evaluate, isDead, isBuilt } from './rules.js';
+import { pieceColor, fmtKg } from './art.js';
 import { album, saveAlbum, sealHtml, hiddenSeals } from './album.js';
-import { DAYS } from './days.js';
+import { DAYS, GLOBAL_SEALS } from './days.js';
 import { sceneSvg } from './scenes.js';
 import { SFX } from './audio.js';
 import { $, el } from './dom.js';
@@ -38,20 +38,40 @@ function bagSvg() {
   return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${rects}</svg>`;
 }
 
-function bagAscii() {
-  const map = Array.from({ length: state.rows }, () => Array(state.cols).fill('⬛'));
-  for (const [r, c] of state.deadCells) map[r][c] = '✖';
+function bagEmoji() {
+  const map = Array.from({ length: state.rows }, (_, r) => Array.from({ length: state.cols }, (_, c) =>
+    isBuilt(r, c) ? '⬛' : isDead(r, c) ? '🟥' : '⬜'));
   for (const [id, p] of Object.entries(state.placed)) {
-    for (const [r, c] of cellsOf(id, p)) map[r][c] = itemDef(id).base ? '🟦' : '🟩';
+    for (const [r, c] of cellsOf(id, p)) map[r][c] = '🟩';
   }
-  return map.map(row => row.join('')).join('\n');
+  return map;
 }
 
-function narrative(bagSeals, cutNames) {
-  const [first = 'seguiu só com o essencial dentro da mala', ...rest] = bagSeals.map(s => s.phrase);
-  return first.charAt(0).toUpperCase() + first.slice(1)
-    + (rest.length ? ' e ' + rest.join(', ') : '')
-    + (cutNames ? `. No caminho ficou: ${cutNames}.` : '. Nenhum corte necessário: a mala fechou exata.');
+function chronicle() {
+  const kept = Object.keys(state.placed).length;
+  const cuts = state.sacrificed.map(itemDef);
+  if (!cuts.length) return `Você sobreviveu a <b>${ten().name}</b> sem deixar uma única peça no chão do hostel. ${kept} itens entraram no zíper com precisão cirúrgica.`;
+  return `Diante de <b>${ten().name}</b>, você manteve ${kept} itens firmes na mochila — e praticou o desapego mais doloroso do onebag com <b>${cuts.map(c => c.name).join(', ')}</b>.`
+    + `<br><br><b>O que ficou para trás (relato de perrengue):</b>${cuts.map(c => `<br>• <b>${c.name}:</b> ${c.cutLine}`).join('')}`;
+}
+
+function report(earned) {
+  const d = day();
+  const map = bagEmoji();
+  const used = map.flat().filter(x => x === '🟩').length;
+  const free = map.flat().filter(x => x === '⬜').length;
+  const weight = d.rule === 'weight' ? ` · ${fmtKg(evaluate().weight)}` : '';
+  const cuts = state.sacrificed.length
+    ? `Deixei pra trás: ${state.sacrificed.map(id => itemDef(id).name).join(', ')}`
+    : '0 cortes — Mala Cirúrgica!';
+  return [
+    `ONEBAG // GRID v5 — ${d.flag} ${d.title}`,
+    `${d.context} | Perrengue: ${ten().name}`,
+    ...map.map(row => row.join('')),
+    `${used}/${used + free} céls${weight} | ${cuts}`,
+    `Selos: ${earned.map(s => `${s.emoji} ${s.title}`).join(' · ')}`,
+    d.ethos.map(e => '#' + e.replaceAll(' ', '')).join(' ')
+  ].join('\n');
 }
 
 function renderStamps(earned, newIds) {
@@ -71,30 +91,27 @@ function renderStamps(earned, newIds) {
 export function openKetsu() {
   clearRevealTimers();
   const d = day();
-  const ctx = { has: id => !!state.placed[id], cuts: state.sacrificed, extrasCount: extrasCount() };
-  const bagSeals = d.seals.filter(s => s.kind === 'bag' && s.check(ctx)).slice(0, 3);
-  const earned = [...bagSeals, ...d.seals.filter(s => s.kind === 'end' && s.check(ctx))];
+  const ctx = { has: id => !!state.placed[id], cuts: state.sacrificed };
+  const earned = [...d.seals, ...GLOBAL_SEALS].filter(s => s.check(ctx));
 
   const newIds = new Set(earned.map(s => s.id).filter(id => !album.has(id)));
   newIds.forEach(id => album.add(id));
   saveAlbum();
 
-  const cutNames = state.sacrificed.map(id => itemDef(id).name).join(', ');
-  const sentence = narrative(bagSeals, cutNames);
-  const ascii = bagAscii();
   const hidden = d.seals.filter(s => !album.has(s.id)).length;
 
   $('ketsuScene').innerHTML = sceneSvg(d.id);
-  $('ketsuTitle').textContent = `${d.city}, dia ${state.dayIdx + 1}`;
+  $('ketsuTitle').textContent = state.sacrificed.length ? 'Embarcou com histórias.' : 'Embarque sem cortes!';
   $('ketsuMini').innerHTML = bagSvg();
   renderStamps(earned, newIds);
-  $('ketsuNarrative').textContent = sentence;
-  $('ketsuHidden').innerHTML = hidden
+  $('ketsuNarrative').innerHTML = chronicle();
+  const note = `<p>${state.sacrificed.length ? d.notes.cut : d.notes.zero}<br><br></p>`;
+  $('ketsuHidden').innerHTML = note + (hidden
     ? `<h3>${hidden === 1 ? 'Falta 1 história' : `Faltam ${hidden} histórias`} em ${d.city}</h3><p>Outra mala conta outra viagem. As pistas:</p>${hiddenSeals(d)}`
-    : `<h3>Você descobriu todas as histórias de ${d.city}</h3>`;
+    : `<h3>Você descobriu todas as histórias de ${d.city}</h3>`);
   const next = DAYS[(state.dayIdx + 1) % DAYS.length];
   $('btnNextDay').textContent = `Próximo destino: ${next.city}`;
-  reportText = `ONEBAG // GRID v4 — ${d.title}\n${ascii}\nSelos: ${earned.map(s => s.title).join(' · ')}\n"${sentence}"\nCortes: ${cutNames || 'nenhum'}`;
+  reportText = report(earned);
   $('ketsuDialog').showModal();
   $('ketsuBody').scrollTop = 0;
 }

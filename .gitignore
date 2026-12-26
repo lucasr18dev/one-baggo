@@ -2,3 +2,7 @@
 npm-debug.log*
 .DS_Store
 Thumbs.db
+# Originais pesados: o jogo usa as cópias .webp, e estes não vão para o site público.
+img/littlelucas.png
+img/homescreen-bg.png
+img/assetbag-bg.png

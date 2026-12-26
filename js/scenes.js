@@ -11,13 +11,15 @@ const ART = {
     + '<rect y="164" width="400" height="16" fill="#1d1740"/><path d="M130 150a26 26 0 0 1 52 0z" fill="#ffd23f"/><path d="M156 150v20" stroke="#fff1dc" stroke-width="3"/>'
     + each(Array.from({ length: 34 }, (_, i) => [(i * 67) % 400, (i * 41) % 150]), ([x,y]) => `<path d="M${x} ${y}l-5 16" stroke="#d9d2ff" stroke-opacity=".55" stroke-width="2" stroke-linecap="round"/>`),
 
-  d2: uid => sky(uid, '#4aa8dc', '#ffe3a6')
-    + '<circle cx="318" cy="46" r="24" fill="#fff4c9"/><path d="M0 118c70-52 150-60 230-28s120 20 170 4v86H0z" fill="#8cb7a0"/>'
-    + each([[14,96,40,34],[60,78,38,48],[104,66,42,54],[152,70,36,56],[194,84,44,48],[244,98,38,40],[288,100,46,40],[340,92,50,46]], ([x,y,w,h], i) =>
-      `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${['#fff8ea','#f7d9c4','#fdeeb8','#e3f0f7'][i % 4]}"/><path d="M${x - 4} ${y}l${w / 2 + 4}-15 ${w / 2 + 4} 15z" fill="#d8653f"/><rect x="${x + 8}" y="${y + 11}" width="8" height="12" fill="#3f7ca3"/><rect x="${x + w - 16}" y="${y + 11}" width="8" height="12" fill="#3f7ca3"/>`)
-    + '<path d="M0 138h400v42H0z" fill="#d9c9ac"/><path d="M0 168h400" stroke="#8f7f66" stroke-width="3"/><path d="M190 96l14-12" stroke="#40342a" stroke-width="2"/>'
-    + '<rect x="146" y="100" width="106" height="62" rx="9" fill="#ffc62b"/><rect x="146" y="136" width="106" height="8" fill="#fff8ea"/>'
-    + each([154,178,202,226], x => `<rect x="${x}" y="109" width="18" height="21" rx="3" fill="#28506b"/>`) + each([168,230], x => `<circle cx="${x}" cy="163" r="8" fill="#40342a"/>`),
+  d2: uid => sky(uid, '#2f9fd0', '#ffe3a6')
+    + '<circle cx="312" cy="48" r="24" fill="#fff4c9"/><path d="M0 124h400v56H0z" fill="#3fb5b0"/>'
+    + '<path d="M22 126c-4-40 4-84 26-92 24-6 34 30 40 92zM104 126c0-26 8-54 24-56 18 0 22 28 26 56zM336 126c0-44 8-78 28-82 20 0 28 36 30 82z" fill="#5f8f7a"/>'
+    + '<path d="M30 62c2-16 10-28 18-28 14-4 24 8 30 30-8-6-14 4-22 0s-16 6-26-2zM110 92c4-14 10-22 18-22 10 0 16 8 19 20-8 4-28-4-37 2zM342 78c4-22 12-34 22-34 12 0 20 12 24 32-12-6-34 8-46 2z" fill="#35655c"/>'
+    + '<path d="M0 158c70-12 130 10 210 0s130-10 190 2v20H0z" fill="#f2d9a0"/>'
+    + '<path d="M120 122c18 22 40 26 80 26h50c26 0 46-14 60-48-18 20-34 26-60 26h-60c-34 0-54 2-70-4z" fill="#8a4b2a"/><path d="M126 130c40 6 120 4 166-6" stroke="#ffc62b" stroke-width="4" fill="none"/>'
+    + '<path d="M168 126V96M232 126V96" stroke="#40342a" stroke-width="3"/><path d="M156 98c10-14 78-14 88 0z" fill="#ff6b57"/>'
+    + each([['#ff6b57', 0], ['#ffd23f', 5], ['#fff8ea', 10]], ([c, y]) => `<path d="M${304 - y * .5} ${108 + y}l12 4" stroke="${c}" stroke-width="4" stroke-linecap="round"/>`)
+    + each([[30, 140], [84, 148], [330, 142], [366, 150]], ([x, y]) => `<path d="M${x} ${y}h20" stroke="#d8f1f5" stroke-width="3" stroke-linecap="round"/>`),
 
   d3: uid => sky(uid, '#5f8fc7', '#f6cfc0')
     + '<path d="M0 126l50-42 30 18 46-54 30 34 26-62 18 30 14-38 26 62 30-24 40 50 40-22 50 48v54H0z" fill="#8590b5"/>'
@@ -26,12 +28,13 @@ const ART = {
     + '<path d="M44 168l28-40 28 40z" fill="#ff8a3d"/><path d="M72 128l10 40H62z" fill="#7a3414"/>'
     + each([[340,150],[362,142],[384,152],[14,154]], ([x,y]) => `<path d="M${x} ${y - 30}l11 34h-22z" fill="#1f463f"/>`),
 
-  d4: uid => sky(uid, '#24506e', '#ffb37a')
-    + '<circle cx="86" cy="104" r="22" fill="#fff0c4"/><path d="M0 118h400v20H0z" fill="#4b5664"/><path d="M0 128h400" stroke="#ffd23f" stroke-width="3" stroke-dasharray="22 16"/>'
-    + '<g transform="rotate(-9 230 74)"><path d="M112 78c0-12 14-18 34-18h130c22 0 42 8 50 20-8 8-26 12-50 12H146c-20 0-34-4-34-14z" fill="#fff"/><path d="M116 72L98 34h22l28 28z" fill="#ff6b57"/><path d="M196 80h50l-34 42h-20z" fill="#cdd7e2"/><path d="M296 66h16l10 9h-26z" fill="#24506e"/>'
-    + each([164,182,200,218,236,254,272], x => `<rect x="${x}" y="67" width="8" height="9" rx="3" fill="#24506e"/>`) + '</g>'
-    + each([0,133,266,396], x => `<rect x="${x}" width="6" height="146" fill="#1d2329"/>`)
-    + '<path d="M0 144h400v36H0z" fill="#1d2329"/>' + each([30,78,126,250,298,346], x => `<rect x="${x}" y="138" width="40" height="22" rx="6" fill="#ffd23f"/><rect x="${x}" y="158" width="40" height="8" rx="3" fill="#b98f14"/>`)
+  d4: uid => sky(uid, '#4aa8dc', '#ffe3a6')
+    + '<circle cx="318" cy="46" r="24" fill="#fff4c9"/><path d="M0 118c70-52 150-60 230-28s120 20 170 4v86H0z" fill="#8cb7a0"/>'
+    + each([[14,96,40,34],[60,78,38,48],[104,66,42,54],[152,70,36,56],[194,84,44,48],[244,98,38,40],[288,100,46,40],[340,92,50,46]], ([x,y,w,h], i) =>
+      `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${['#fff8ea','#f7d9c4','#fdeeb8','#e3f0f7'][i % 4]}"/><path d="M${x - 4} ${y}l${w / 2 + 4}-15 ${w / 2 + 4} 15z" fill="#d8653f"/><rect x="${x + 8}" y="${y + 11}" width="8" height="12" fill="#3f7ca3"/><rect x="${x + w - 16}" y="${y + 11}" width="8" height="12" fill="#3f7ca3"/>`)
+    + '<path d="M0 138h400v42H0z" fill="#d9c9ac"/><path d="M0 168h400" stroke="#8f7f66" stroke-width="3"/><path d="M190 96l14-12" stroke="#40342a" stroke-width="2"/>'
+    + '<rect x="146" y="100" width="106" height="62" rx="9" fill="#ffc62b"/><rect x="146" y="136" width="106" height="8" fill="#fff8ea"/>'
+    + each([154,178,202,226], x => `<rect x="${x}" y="109" width="18" height="21" rx="3" fill="#28506b"/>`) + each([168,230], x => `<circle cx="${x}" cy="163" r="8" fill="#40342a"/>`)
 };
 
 let n = 0;

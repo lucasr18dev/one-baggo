@@ -3,8 +3,9 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname } from 'node:path';
 
-const TYPES = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript' };
+const TYPES = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.webp': 'image/webp' };
 const PORT = Number(process.env.PORT) || 8140;
+const HOST = process.env.HOST || 'localhost'; // HOST=0.0.0.0 abre para o celular na mesma rede
 
 createServer(async (req, res) => {
   try {
@@ -16,4 +17,4 @@ createServer(async (req, res) => {
   } catch {
     res.writeHead(404).end();
   }
-}).listen(PORT, 'localhost', () => console.log(`Baggo em http://localhost:${PORT} (Ctrl+C para sair)`));
+}).listen(PORT, HOST, () => console.log(`Baggo em http://${HOST}:${PORT} (Ctrl+C para sair)`));

@@ -1,6 +1,7 @@
 // Mostra a jogada em vez de explicá-la: a mão vai da peça ao destino.
 import { state, itemDef, getRot } from './state.js';
 import { cellsOf, suggestMove } from './rules.js';
+import { svgIcon } from './art.js';
 import { renderBoard } from './board.js';
 import { renderAll, say } from './render.js';
 import { $, el } from './dom.js';
@@ -48,7 +49,7 @@ export function showHint({ quiet = false } = {}) {
     to = [board.left + avg(1) * s, board.top + avg(0) * s];
   } else to = center($('tray'));
 
-  hand = el('hand', '<svg viewBox="0 0 48 60"><path d="M17 5a5 5 0 0 1 10 0v20l11 3c5 1 7 4 6 9l-3 14c-1 5-4 8-9 8H22c-4 0-6-1-8-4L4 39c-2-4 2-8 6-5l7 5z" fill="#fff" stroke="#22201c" stroke-width="3" stroke-linejoin="round"/></svg>');
+  hand = el('hand', svgIcon('pointer', ''));
   document.body.append(hand);
   const pos = ([x, y], k) => `translate(${x}px, ${y}px) scale(${k})`;
   hand.animate([

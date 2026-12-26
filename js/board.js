@@ -1,5 +1,5 @@
 import { state, day, itemTags, isLocked, isBase, getRot, heldId } from './state.js';
-import { cellsOf, canPlace, evaluate, simPlaced, isDead } from './rules.js';
+import { cellsOf, canPlace, evaluate, simPlaced, isDead, isBuilt } from './rules.js';
 import { svgIcon, pieceSvg, tagOf } from './art.js';
 import { $, el } from './dom.js';
 
@@ -18,7 +18,7 @@ function badge(id, ev) {
     const n = ev.braceCounts[id];
     return n >= 2 ? `<span class="badge ok">${svgIcon('check')}</span>` : `<span class="badge bad">${n}/2</span>`;
   }
-  if (ev.accessFail.has(id)) return `<span class="badge bad">${svgIcon('zip')}!</span>`;
+  if (ev.accessFail.has(id)) return `<span class="badge bad">${svgIcon('hand-grab')}!</span>`;
   return `<span class="badge">${svgIcon(tag.icon)}</span>`;
 }
 
@@ -32,7 +32,7 @@ function pieceNode(id, p, ev) {
     + (state.selectedId === id ? ' selected' : '')
     + (isLocked(id) ? ' locked' : '')
     + (wrong ? ' wrong' : '')
-    + (state.retagActive && day().ten.retagId === id ? ' retagged' : ''),
+    + (state.retagged === id ? ' retagged' : ''),
     p.r, p.c, h, w, pieceSvg(id, p.deg, { weight: day().rule === 'weight' }));
   node.dataset.id = id;
   node.dataset.source = 'board';
@@ -62,7 +62,7 @@ function targetNodes(ev) {
 
 const sparkNode = ({ r1, c1, r2, c2 }) => {
   const node = box('spark' + (r1 !== r2 ? ' flat' : ''), r1, c1);
-  node.innerHTML = svgIcon('bolt');
+  node.innerHTML = svgIcon('zap');
   return node;
 };
 const pinNode = ({ r, c, dir }) => box(`brace ${dir}`, r, c);
@@ -83,7 +83,7 @@ export function renderBoard() {
 
   const cells = [];
   for (let r = 0; r < state.rows; r++) {
-    for (let c = 0; c < state.cols; c++) cells.push(box(isDead(r, c) ? 'cell dead' : 'cell', r, c));
+    for (let c = 0; c < state.cols; c++) cells.push(box('cell' + (isDead(r, c) ? ' dead' : '') + (isBuilt(r, c) ? ' built' : ''), r, c));
   }
   const pieces = Object.entries(state.placed)
     .filter(([id]) => !(state.dragging?.active && state.dragging.id === id))

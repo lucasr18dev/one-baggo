@@ -20,7 +20,7 @@ export function renderAll() {
 export function renderHeader() {
   $('app').dataset.act = state.act;
   document.body.dataset.day = day().id;
-  $('btnTrips').innerHTML = `<span><small>Dia ${state.dayIdx + 1} de ${DAYS.length}</small><b>${day().city}</b></span>${svgIcon('down')}`;
+  $('btnTrips').innerHTML = `<span><small>Dia ${state.dayIdx + 1} de ${DAYS.length}</small><b>${day().city}</b></span>${svgIcon('chevron-down')}`;
   const cur = ACTS.findIndex(a => a[0] === state.act);
   $('steps').innerHTML = `<span>${ACTS[cur][1]}</span><i>${ACTS.map((_, i) => `<b class="${i < cur ? 'done' : i === cur ? 'now' : ''}"></b>`).join('')}</i>`;
   $('steps').setAttribute('aria-label', `Etapa ${cur + 1} de ${ACTS.length}: ${ACTS[cur][1]}`);
@@ -49,7 +49,7 @@ export function renderRule() {
   }
   const loose = Object.values(ev.braceCounts).filter(n => n < 2).length;
   const [chips, error] = {
-    liquid_elec: [chip('liquid') + `<span class="versus">${svgIcon('close')}</span>` + chip('elec'), 'Faísca! Líquido encostado em eletrônico'],
+    liquid_elec: [chip('liquid') + `<span class="versus">${svgIcon('x')}</span>` + chip('elec'), 'Faísca! Líquido encostado em eletrônico'],
     brace: [chip('fragile'), count(loose, 'item frágil precisa', 'itens frágeis precisam') + ' de 2 apoios'],
     access: [chip('access'), count(ev.accessFail.size, 'item com zíper', 'itens com zíper') + ' longe da borda']
   }[rule];
@@ -74,15 +74,14 @@ export function clearFlash() {
 
 export function renderCoach() {
   const id = state.selectedId;
-  const act = day()[state.act];
   let html = '';
   if (flash) html = `<b>${flash}</b>`;
   else if (id && state.act !== 'ki') {
     html = `<b>${itemDef(id).name}</b> · ${itemMeta(id)}${isBase(id) ? ` · <span class="need">${svgIcon('tag')} obrigatório</span>` : ''}`
       + (canRotate(id) ? '<br>Toque de novo para girar' : '');
-  } else if (state.act === 'ki') html = act.hint;
-  else if (state.act === 'sho') html = blocker() ? 'Leve pelo menos 3 extras. O que ficar na bandeja fica em casa.' : 'Cabe mais? Você decide o que essa viagem vai ser.';
-  else if (state.act === 'ten') html = blocker() ? act.todo : 'Tudo no lugar de novo.';
+  } else if (state.act === 'ki') html = day().ki.hint;
+  else if (state.act === 'sho') html = state.tray.length ? day().sho.hint : 'Tudo na mochila! Seguro máximo para o perrengue.';
+  else if (state.act === 'ten') html = blocker() || state.pending.length ? day().tenHint : 'Tudo no lugar de novo.';
   $('coach').innerHTML = `<span>${html}</span>`;
 }
 
@@ -93,10 +92,10 @@ export function renderActions() {
     $(btn).innerHTML = `${svgIcon(icon)}<span>${label}</span>`;
     $(btn).disabled = !on;
   };
-  tool('btnUndo', 'undo', 'Desfazer', state.history.length);
-  tool('btnRotate', 'rotate', 'Girar', id && canRotate(id));
-  tool('btnOut', 'out', state.act === 'ten' ? 'Deixar' : 'Tirar', inBag && !isLocked(id) && !(state.act === 'ten' && isBase(id)));
-  tool('btnHint', 'hint', 'Dica', true);
+  tool('btnUndo', 'undo-2', 'Desfazer', state.history.length);
+  tool('btnRotate', 'rotate-cw', 'Girar', id && canRotate(id));
+  tool('btnOut', 'package-minus', state.act === 'ten' ? 'Deixar' : 'Tirar', inBag && !isLocked(id) && !isBase(id));
+  tool('btnHint', 'lightbulb', 'Dica', true);
 
   const cta = $('btnPrimary');
   if (state.act === 'ki') {
@@ -109,8 +108,7 @@ export function renderActions() {
   cta.className = 'cta' + (b ? '' : ' ready');
   cta.setAttribute('aria-disabled', !!b);
   cta.style.setProperty('--done', state.act === 'sho' ? Math.min(1, extras / 3) : 0);
-  cta.textContent = !b ? (state.act === 'sho' ? `Fechar a mala com ${extras} extras` : 'Seguir viagem')
+  cta.textContent = !b ? (state.act === 'sho' ? `Fechar a mala com ${count(extras, 'extra', 'extras')}` : 'Seguir viagem')
     : b.kind === 'missing' ? `Falta na mala: ${itemDef(b.id).name}`
-    : b.kind === 'extras' ? (b.n === 1 ? 'Falta 1 extra' : `Faltam ${b.n} extras`)
     : 'Resolva o alerta para seguir';
 }

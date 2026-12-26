@@ -1,5 +1,6 @@
 // Regras do jogo, sem DOM: roda também no Node (test/rules.test.js).
-import { state, day, itemDef, itemTags, getRot, heldId, isLocked, isBase, stripLists } from './state.js';
+import { DAYS } from './days.js';
+import { state, day, ten, itemDef, itemTags, getRot, heldId, isLocked, isBase, stripLists } from './state.js';
 
 export function rotateCells(cells, deg) {
   let pts = cells;
@@ -18,6 +19,9 @@ export function cellsOf(id, p) {
 }
 
 export const isDead = (r, c) => state.deadCells.some(([dr, dc]) => dr === r && dc === c);
+
+// Bloqueio de fábrica da mochila, e não do imprevisto.
+export const isBuilt = (r, c) => state.act !== 'ki' && day().sho.dead.some(([dr, dc]) => dr === r && dc === c);
 
 export function extrasCount() {
   return Object.keys(state.placed).filter(id => !isBase(id)).length;
@@ -106,33 +110,50 @@ export function setupAct(act) {
   const a = day()[act];
   Object.assign(state, {
     act, rows: a.rows, cols: a.cols, maxWeight: a.maxWeight || null,
-    tray: a.tray.slice(), pending: [], sacrificed: [], deadCells: [],
-    retagActive: false, selectedId: null, hoverCell: null, dragging: null,
+    tray: a.tray.slice(), pending: [], sacrificed: [], deadCells: a.dead ?? [],
+    retagged: null, selectedId: null, hoverCell: null, dragging: null,
     hint: null, history: []
   });
   setPlaced(a.init);
 }
 
+// Sorteia um imprevisto respeitando os pesos; roll vai de 0 a 1.
+export function pickTen(tens, roll = Math.random()) {
+  let left = roll * tens.reduce((sum, t) => sum + t.odds, 0);
+  return tens.findIndex(t => (left -= t.odds) < 0);
+}
+
+const DAILY_START = Date.UTC(2026, 11, 26); // neste dia o desafio é o Dia 1
+
+// Desafio diário: a data local escolhe a viagem e o imprevisto, iguais para todo mundo.
+export function dailyTrip(date = new Date()) {
+  // Relógio atrasado cai no Dia 1 em vez de quebrar.
+  const n = Math.max(0, (Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) - DAILY_START) / 864e5);
+  const dayIdx = n % DAYS.length;
+  return { dayIdx, tenIdx: Math.floor(n / DAYS.length) % DAYS[dayIdx].tens.length };
+}
+
 export function setupTen() {
-  const { ten } = day();
+  const { spawn = [], dead = [], retag = null, maxWeight = state.maxWeight } = ten();
   Object.assign(state, {
-    act: 'ten', tray: [], pending: [], sacrificed: [], selectedId: null,
+    act: 'ten', tray: [], pending: spawn.slice(), sacrificed: [],
+    retagged: retag, maxWeight, deadCells: [...state.deadCells, ...dead], selectedId: null,
     broughtIds: Object.keys(state.placed).filter(id => !isBase(id)),
     hint: null, history: []
   });
 
-  if (ten.type === 'force_insert') state.pending = ten.spawn.slice();
-  else if (ten.type === 'shrink_weight') state.maxWeight = ten.newMaxWeight;
-  else if (ten.type === 'retag_access') state.retagActive = true;
-  else if (ten.type === 'dead_zone') {
-    state.deadCells = ten.deadCells;
-    for (const [id, p] of Object.entries(state.placed)) {
-      if (cellsOf(id, p).some(([r, c]) => isDead(r, c))) {
-        delete state.placed[id];
-        state.pending.push(id);
-      }
+  for (const [id, p] of Object.entries(state.placed)) {
+    if (cellsOf(id, p).some(([r, c]) => isDead(r, c))) {
+      delete state.placed[id];
+      state.pending.push(id);
     }
   }
+}
+
+// Extra derrubado pelo imprevisto que não voltou para a mala conta como corte.
+export function closeTen() {
+  state.sacrificed.push(...state.pending);
+  state.pending = [];
 }
 
 // ---- Jogadas ----
@@ -159,9 +180,9 @@ export function place(id, p) {
   return true;
 }
 
-// Tira da mala. No Ten, o que é obrigatório volta a ficar pendente e o resto fica para trás.
+// Tira da mala. Antes do Ten, o obrigatório não sai; no Ten, volta a ficar pendente e o resto fica para trás.
 export function takeOut(id) {
-  if (!state.placed[id] || isLocked(id)) return false;
+  if (!state.placed[id] || isLocked(id) || (state.act !== 'ten' && isBase(id))) return false;
   remember();
   delete state.placed[id];
   stripLists(id);
@@ -213,17 +234,16 @@ export function rotate(id) {
 
 // Motivo de ainda não dar para seguir viagem, ou null.
 export function blocker() {
-  const out = state.pending[0] ?? state.tray.find(isBase);
+  const out = state.pending.find(isBase);
   if (out) return { kind: 'missing', id: out };
-  if (!evaluate().rulesOk) return { kind: 'rule' };
-  const extras = extrasCount();
-  return state.act === 'sho' && extras < 3 ? { kind: 'extras', n: 3 - extras } : null;
+  return evaluate().rulesOk ? null : { kind: 'rule' };
 }
 
 function wanted() {
   if (state.act === 'ki') return day().ki.need.filter(id => !state.placed[id]);
-  const extras = state.act === 'sho' && extrasCount() < 3 ? state.tray.filter(id => !isBase(id)) : [];
-  return [...state.pending, ...state.tray.filter(isBase), ...extras];
+  if (state.act === 'sho') return state.tray;
+  const must = state.pending.filter(isBase);
+  return must.length ? must : state.pending;
 }
 
 function goodFit(id) {
@@ -250,9 +270,10 @@ function nextStep() {
 
 // Uma jogada útil a partir do estado atual: encaixar, mover ou, se preciso, tirar um extra (p: null).
 export function suggestMove() {
-  if (state.act === 'ki' ? kiSolved() : !blocker()) return null;
+  const done = () => state.act === 'ki' ? kiSolved() : !blocker();
+  if (state.act === 'ki' && done()) return null;
   const direct = nextStep();
-  if (direct) return direct;
+  if (direct || done()) return direct;
 
   const size = id => itemDef(id).weight ?? itemDef(id).cells.length;
   const extras = Object.keys(state.placed).filter(id => !isBase(id) && !isLocked(id)).sort((a, b) => size(a) - size(b));
@@ -260,7 +281,7 @@ export function suggestMove() {
   const enough = extras.find(id => {
     const { [id]: _, ...rest } = all;
     state.placed = rest;
-    const ok = (evaluate().rulesOk && !wanted().length) || nextStep();
+    const ok = done() || nextStep();
     state.placed = all;
     return ok;
   });

@@ -2,6 +2,7 @@ import { DAYS } from './days.js';
 
 export const state = {
   dayIdx: 0,
+  tenIdx: 0,       // imprevisto sorteado para esta viagem
   act: 'ki',       // 'ki' | 'sho' | 'ten' | 'ketsu'
   rows: 4,
   cols: 4,
@@ -18,15 +19,16 @@ export const state = {
   dragging: null,  // { id, source, startX, startY, active, ... }
   hint: null,      // jogada sugerida: { id, p } ou { id, p: null } para tirar da mala
   history: [],     // estados anteriores, para o Desfazer
-  retagActive: false
+  retagged: null   // peça que ganhou zíper no Ten
 };
 
 export const day = () => DAYS[state.dayIdx];
+export const ten = () => day().tens[state.tenIdx];
 export const itemDef = id => day().items[id];
 
 export function itemTags(id) {
   const tags = itemDef(id).tags;
-  return state.retagActive && day().ten.retagId === id ? [...tags, 'access'] : tags;
+  return state.retagged === id ? [...tags, 'access'] : tags;
 }
 
 export const isBase = id => !!itemDef(id).base;

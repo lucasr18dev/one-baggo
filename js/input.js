@@ -31,7 +31,12 @@ function put(id, p) {
 }
 
 export function removeSelected(id = state.selectedId) {
-  if (!takeOut(id)) return;
+  if (!state.placed[id]) return;
+  if (!takeOut(id)) {
+    SFX.buzz();
+    renderAll();
+    return say('Item obrigatório — precisa ficar na mochila.');
+  }
   state.selectedId = null;
   SFX.rotate();
   renderAll();
