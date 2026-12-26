@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ONEBAG // GRID v4 — Selos Narrativos</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- TOP BAR -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-title">ONEBAG // GRID</div>
+      <div class="brand-ver">v4</div>
+    </div>
+
+    <div class="day-selector" id="daySelector"></div>
+
+    <div class="top-actions">
+      <div class="act-bar" id="actBar">
+        <span class="act-pill" data-act="ki">Ki</span>
+        <span class="act-sep">→</span>
+        <span class="act-pill" data-act="sho">Sho</span>
+        <span class="act-sep">→</span>
+        <span class="act-pill" data-act="ten">Ten</span>
+        <span class="act-sep">→</span>
+        <span class="act-pill" data-act="ketsu">Ketsu</span>
+      </div>
+      <button class="util-btn" id="btnAlbum">Álbum</button>
+      <button class="util-btn on" id="btnMute" title="Alternar som">Som</button>
+    </div>
+  </header>
+
+  <!-- SINGLE RULE BANNER -->
+  <div class="rule-bar" id="ruleBar">
+    <span class="rule-dot" id="ruleDot"></span>
+    <span id="ruleText"></span>
+  </div>
+
+  <!-- MAIN WORKSPACE -->
+  <main class="container">
+    <div class="workspace">
+      <!-- LEFT: GRID -->
+      <section class="panel">
+        <div class="grid-head" id="gridHead"></div>
+
+        <div class="weight-wrap" id="weightWrap">
+          <div class="weight-top" id="weightTop">
+            <span>Peso</span>
+            <span id="weightReadout">0,0 / 5,0 kg</span>
+          </div>
+          <div class="weight-track">
+            <div class="weight-fill" id="weightFill" style="width:0%"></div>
+          </div>
+        </div>
+
+        <div class="board-stage">
+          <div class="board-frame" id="boardFrame">
+            <div class="grid-board" id="gridBoard"></div>
+          </div>
+        </div>
+
+        <div class="actions-row">
+          <div class="helper-btns">
+            <button class="btn" id="btnRotate" disabled>↻ Girar 90° (R)</button>
+            <button class="btn" id="btnExample">Ver exemplo</button>
+          </div>
+          <button class="btn-primary" id="btnPrimary" style="display:none">Fechar mala</button>
+        </div>
+      </section>
+
+      <!-- RIGHT: TRAY / TEN ZONES -->
+      <aside class="panel" id="rightPanel"></aside>
+    </div>
+  </main>
+
+  <footer class="app-footer">
+    Protótipo funcional v4 · estética/metáfora de selos é placeholder em aberto
+  </footer>
+
+  <!-- TEN MODAL -->
+  <div class="overlay" id="tenOverlay">
+    <div class="modal ten-modal">
+      <div class="m-kicker" style="color:var(--fragile)">TEN · MESA FECHADA</div>
+      <h2 class="m-title" id="tenTitle"></h2>
+      <p class="m-text" id="tenText"></p>
+      <div class="modal-actions center">
+        <button class="btn-primary ready" id="btnTenOk">Adaptar mala</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- KETSU MODAL -->
+  <div class="overlay" id="ketsuOverlay">
+    <div class="modal" id="ketsuModalBody">
+      <div class="m-kicker" style="color:var(--paper)">KETSU · MALA FECHADA</div>
+      <h2 class="m-title" id="ketsuTitle"></h2>
+
+      <div class="ketsu-mini" id="ketsuMini"></div>
+      <div class="seals-grid" id="ketsuSeals"></div>
+      <div class="narrative-box" id="ketsuNarrative"></div>
+      <div class="undiscovered-row" id="ketsuUndisc"></div>
+      <div class="ascii-box" id="ketsuAscii"></div>
+
+      <div class="modal-actions">
+        <button class="btn" id="btnCopy">Copiar relato</button>
+        <button class="btn" id="btnReplay">Jogar este dia de novo</button>
+        <button class="btn-primary ready" id="btnNextDay">Próximo destino</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ALBUM DRAWER/MODAL -->
+  <div class="overlay" id="albumOverlay">
+    <div class="modal">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;">
+        <div>
+          <div class="m-kicker" style="color:var(--muted);margin-bottom:2px;">COLEÇÃO LOCAL</div>
+          <h2 class="m-title" style="margin:0;">Álbum de Selos</h2>
+        </div>
+        <button class="btn" id="btnCloseAlbum">Fechar</button>
+      </div>
+      <div id="albumContent"></div>
+      <div class="modal-actions" style="justify-content:space-between;border-top:1px solid var(--border);padding-top:12px;">
+        <button class="btn" id="btnClearAlbum" style="color:var(--danger);border-color:rgba(251,113,133,0.35);">Limpar álbum</button>
+        <span style="font-family:var(--font-mono);font-size:11px;color:var(--dim);" id="albumCount"></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    if (location.protocol === 'file:') document.body.textContent = 'O navegador bloqueia módulos em file://. Abra o jogo pelo jogar.bat.';
+  </script>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
