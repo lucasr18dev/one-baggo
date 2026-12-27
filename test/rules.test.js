@@ -8,7 +8,7 @@ import { SEALS } from '../js/album.js';
 import { state } from '../js/state.js';
 import { TAGS } from '../js/art.js';
 import { ICONS } from '../js/icons.js';
-import { serverNow, brasiliaDay, untilReset, dailyIndex } from '../js/clock.js';
+import { TOKYO, serverNow, gameDay, untilReset, dailyIndex } from '../js/clock.js';
 import {
   setupAct, setupTen, setPlaced, canPlace, evaluate, kiSolved, rotateCells,
   closeTen, place, takeOut, rotate, canRotate, undo, nearestFit, fitCovering, blocker, suggestMove
@@ -63,9 +63,11 @@ for (const [rule, { ki }] of Object.entries(WARMUPS)) {
 }
 
 test('desafio diário: muda à meia-noite de Brasília, em qualquer fuso', () => {
-  assert.equal(brasiliaDay(new Date('2026-12-28T02:59:59Z')), '2026-12-27');
-  assert.equal(brasiliaDay(new Date('2026-12-28T03:00:00Z')), '2026-12-28');
+  assert.equal(gameDay(new Date('2026-12-28T02:59:59Z')), '2026-12-27');
+  assert.equal(gameDay(new Date('2026-12-28T03:00:00Z')), '2026-12-28');
   assert.deepEqual(['2026-12-28T02:59:59Z', '2026-12-28T03:00:00Z', '2026-12-27T14:23:36Z'].map(t => untilReset(new Date(t))), ['00:00:00', '23:59:59', '12:36:23']);
+  const noon = new Date('2026-12-27T15:00:00Z'); // meio-dia em Brasília já é o dia seguinte em Tóquio
+  assert.deepEqual([gameDay(noon), gameDay(noon, TOKYO), untilReset(noon, TOKYO)], ['2026-12-27', '2026-12-28', '23:59:59']);
   assert.deepEqual(['2026-12-26', '2026-12-27', '2027-12-26', '2020-01-01'].map(dailyIndex), [0, 1, 365, 0]);
 });
 

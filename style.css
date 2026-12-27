@@ -268,6 +268,9 @@ h2, h3, p { margin: 0; }
 
 .sheet-head h2 + .icon-btn { margin-left: auto; }
 .portrait { justify-self: center; height: min(42dvh, 340px); aspect-ratio: 640 / 905; background: url("img/littlelucas.webp") center / contain no-repeat; }
+.tokyo { justify-self: center; margin: -6px 0 -12px; opacity: .4; }
+.tokyo[aria-pressed=true] { opacity: 1; }
+.tokyo .flag { box-shadow: 0 0 0 1px rgb(0 0 0 / .3); }
 a.cta { display: grid; place-items: center; text-decoration: none; }
 
 /* A estrela é a mesma no jogo e no resultado; no resultado ela é o assunto da tela. */

@@ -1,4 +1,6 @@
 // O dia do jogo é o de Brasília, pela hora do servidor. O relógio do aparelho não entra na conta.
+export const BRASILIA = 'America/Sao_Paulo';
+export const TOKYO = 'Asia/Tokyo'; // só no botão escondido dos créditos
 export const DAILY_START = '2026-12-26'; // data do primeiro desafio do lote
 
 // Todo servidor web carimba a hora no cabeçalho Date, inclusive o GitHub Pages: não precisa de API de terceiros.
@@ -10,11 +12,11 @@ export async function serverNow() {
 }
 
 // '2026-12-27'. O sueco é o formato de data que já sai em ano-mês-dia.
-export const brasiliaDay = now => now.toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' });
+export const gameDay = (now, timeZone = BRASILIA) => now.toLocaleDateString('sv-SE', { timeZone });
 
-// 'HH:MM:SS' até a meia-noite de Brasília; o último segundo do dia é 00:00:00.
-export function untilReset(now) {
-  const time = now.toLocaleTimeString('sv-SE', { timeZone: 'America/Sao_Paulo' });
+// 'HH:MM:SS' até a meia-noite; o último segundo do dia é 00:00:00.
+export function untilReset(now, timeZone = BRASILIA) {
+  const time = now.toLocaleTimeString('sv-SE', { timeZone });
   return new Date(864e5 - 1000 - Date.parse(`1970-01-01T${time}Z`)).toISOString().slice(11, 19);
 }
 
