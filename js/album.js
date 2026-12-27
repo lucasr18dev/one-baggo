@@ -39,7 +39,7 @@ export const SEALS = [
 const ALBUM_KEY = 'onebag_grid_v4_seals';
 const HISTORY_KEY = 'baggit_history'; // { '2026-12-27': 'jp' }: dias terminados e o país de cada um
 
-function load(key) {
+export function load(key) {
   try {
     return JSON.parse(localStorage.getItem(key));
   } catch {
@@ -47,7 +47,7 @@ function load(key) {
   }
 }
 
-function save(key, value) {
+export function save(key, value) {
   try {
     localStorage.setItem(key, JSON.stringify(value));
   } catch {}

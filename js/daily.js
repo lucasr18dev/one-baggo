@@ -46,6 +46,7 @@ export function dailyDay(index) {
     rule: trip.rule, ruleText: warmup.ruleText, ki: warmup.ki,
     sho: { rows: data.mask.length, cols: data.mask[0].length, dead, maxWeight: data.maxWeight, init: {}, tray, example: data.sho },
     ten: { name: trip.twist, story: trip.story, effect,
-      spawn: data.spawn ? ['new'] : [], dead: data.hole, retag: data.retag, maxWeight: data.limit, example: data.ten }
+      spawn: data.spawn ? ['new'] : [], dead: data.hole, retag: data.retag, maxWeight: data.limit, example: data.ten },
+    log: { seed: data.seed, imprevisto: trip.effect, ingenuo: data.greedy[1] } // só para log.js
   };
 }

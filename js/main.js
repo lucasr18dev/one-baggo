@@ -6,6 +6,7 @@ import { initInput, rotateSelected, removeSelected, undoMove } from './input.js'
 import { showHint } from './hint.js';
 import { revealAllSeals } from './ketsu.js';
 import { svgIcon } from './art.js';
+import { initLog, logAction, logCount } from './log.js';
 import { SFX } from './audio.js';
 import { $ } from './dom.js';
 
@@ -18,7 +19,7 @@ $('btnMute').onclick = () => { SFX.enabled = !SFX.enabled; renderMute(); SFX.rot
 $('btnUndo').onclick = undoMove;
 $('btnRotate').onclick = rotateSelected;
 $('btnOut').onclick = () => removeSelected();
-$('btnHint').onclick = () => showHint();
+$('btnHint').onclick = () => { logCount('dicas'); logAction(); showHint(); };
 $('btnPrimary').onclick = advance;
 
 $('btnTenOk').onclick = () => $('tenDialog').close();
@@ -67,6 +68,7 @@ $('btnDaily').onclick = async () => {
   $('home').remove();
   $('app').hidden = false;
   initInput();
+  initLog();
   startDay(dailyDay(dailyIndex(day)));
 };
 

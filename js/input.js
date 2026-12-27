@@ -6,6 +6,7 @@ import { renderAll, renderRule, say, clearFlash } from './render.js';
 import { renderBoard } from './board.js';
 import { clearHint, waitThenHint } from './hint.js';
 import { checkKiAutoAdvance } from './flow.js';
+import { logAction, logCount } from './log.js';
 import { SFX } from './audio.js';
 import { $, el } from './dom.js';
 
@@ -59,6 +60,7 @@ export function rotateSelected() {
 
 export function undoMove() {
   if (!undo()) return;
+  logCount('desfazer');
   SFX.rotate();
   clearFlash();
   renderAll();
@@ -148,6 +150,7 @@ export function initInput() {
     if (!hit) return;
     const { id, source } = hit.dataset;
     if (isLocked(id)) return say(`${itemDef(id).name} fica onde está`);
+    logAction();
     pressed = hit;
     hit.classList.add('pressed');
     state.dragging = { id, source, startX: e.clientX, startY: e.clientY, touch: e.pointerType !== 'mouse', active: false };

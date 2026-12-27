@@ -4,6 +4,7 @@ import { setupAct, setupTen, closeTen, kiSolved, blocker } from './rules.js';
 import { renderAll, renderHeader, say, clearFlash } from './render.js';
 import { clearHint, waitThenHint } from './hint.js';
 import { clearRevealTimers, openKetsu } from './ketsu.js';
+import { logStart, logPhase, logCount } from './log.js';
 import { SFX } from './audio.js';
 import { $, replay } from './dom.js';
 
@@ -13,6 +14,7 @@ export function startDay(day, act = 'ki') {
   clearRevealTimers();
   clearHint(); // antes de trocar o dia: ele redesenha com as peças do dia atual
   Object.assign(state, { day, rots: {}, broughtIds: [], hinted: false });
+  logStart();
   loadAct(act);
 }
 
@@ -23,6 +25,7 @@ export function loadAct(act) {
   clearFlash();
   $('case').classList.remove('solved');
   setupAct(act);
+  logPhase(act);
   renderAll();
   waitThenHint();
 }
@@ -40,6 +43,7 @@ export function advance() {
   if (state.act === 'ki') return loadAct('sho');
   const b = blocker();
   if (b) {
+    logCount('bloqueios');
     // Em vez de um botão morto, aponta o que está faltando.
     SFX.buzz();
     replay($('btnPrimary'), 'nudge');
@@ -54,6 +58,7 @@ export function advance() {
 function enterTen() {
   SFX.stamp();
   setupTen();
+  logPhase('aviso');
   $('tenTitle').textContent = ten().name;
   $('tenText').innerHTML = `${ten().story}<br><br><b>${ten().effect}</b>`;
   renderAll();
@@ -62,6 +67,7 @@ function enterTen() {
 
 // O que mudou só pisca depois que o aviso sai da frente.
 export function revealTwist() {
+  logPhase('ten');
   replay($('app'), 'fresh');
   setTimeout(() => $('app').classList.remove('fresh'), 2700);
   const moved = state.pending.length - (ten().spawn?.length ?? 0);
@@ -74,4 +80,5 @@ function enterKetsu() {
   state.selectedId = null;
   renderHeader();
   openKetsu();
+  logPhase('fim');
 }
