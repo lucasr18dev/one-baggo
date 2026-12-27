@@ -12,7 +12,7 @@ let kiTimer = null;
 export function startDay(day, act = 'ki') {
   clearRevealTimers();
   clearHint(); // antes de trocar o dia: ele redesenha com as peças do dia atual
-  Object.assign(state, { day, rots: {}, broughtIds: [] });
+  Object.assign(state, { day, rots: {}, broughtIds: [], hinted: false });
   loadAct(act);
 }
 

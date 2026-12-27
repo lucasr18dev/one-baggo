@@ -4,6 +4,7 @@ import { SHAPES, OBJECTS, RULE_TAGS } from './pieces.js';
 import { ARCHETYPES } from './archetypes.js';
 import { DAILIES } from './daily-data.js';
 import { fmtKg } from './art.js';
+import { DAILY_START } from './clock.js';
 
 const RETAG = { liquid_elec: 'agora é líquido', access: 'agora precisa tocar uma borda' };
 const lost = data => `${data.hole.length} células somem da mala.`;
@@ -26,7 +27,7 @@ export function dailyDay(index) {
   const items = { ...warmup.items };
   const tray = data.pool.map(([object, shape, value, weight], i) => {
     const { tags, ...look } = OBJECTS[object];
-    items['p' + i] = { ...look, cells: SHAPES[shape], value, weight, tags: tags.filter(t => relevant.includes(t)) };
+    items['p' + i] = { ...look, object, cells: SHAPES[shape], value, weight, tags: tags.filter(t => relevant.includes(t)) };
     return 'p' + i;
   });
   if (data.spawn) {
@@ -40,6 +41,7 @@ export function dailyDay(index) {
 
   return {
     id: trip.id, name: trip.name, city, flag, items, best: data.best,
+    date: new Date(Date.parse(DAILY_START) + index * 864e5).toISOString().slice(0, 10), // e não data.date, que se repete quando o lote recomeça
     label: `${data.date.slice(8)}/${data.date.slice(5, 7)}`,
     rule: trip.rule, ruleText: warmup.ruleText, ki: warmup.ki,
     sho: { rows: data.mask.length, cols: data.mask[0].length, dead, maxWeight: data.maxWeight, init: {}, tray, example: data.sho },

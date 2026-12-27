@@ -1,7 +1,7 @@
 import { state, day, ten, itemDef } from './state.js';
-import { score, stars } from './rules.js';
+import { score, tripResult } from './rules.js';
 import { starsHtml } from './render.js';
-import { SEALS, album, saveAlbum, sealHtml } from './album.js';
+import { SEALS, album, saveAlbum, recordDay, sealHtml } from './album.js';
 import { sceneSvg } from './scenes.js';
 import { SFX } from './audio.js';
 import { $, el } from './dom.js';
@@ -46,17 +46,19 @@ function renderStamps(earned, newIds) {
 export function openKetsu() {
   clearRevealTimers();
   const d = day();
-  const earned = SEALS.filter(s => s.check(state.sacrificed));
+  const trip = { ...tripResult(), ...recordDay(d) };
+  const earned = SEALS.filter(s => s.check(trip));
 
   const newIds = new Set(earned.map(s => s.id).filter(id => !album.has(id)));
   newIds.forEach(id => album.add(id));
   saveAlbum();
 
   $('ketsuScene').innerHTML = sceneSvg(d);
-  const got = stars(score(), d);
+  const got = trip.stars;
   $('ketsuTitle').innerHTML = starsHtml(got);
   $('ketsuTitle').setAttribute('aria-label', `${got} de 3 estrelas`);
-  renderStamps(earned, newIds);
+  const isNew = s => newIds.has(s.id);
+  renderStamps([...earned.filter(isNew), ...earned.filter(s => !isNew(s) && !s.once)], newIds);
   $('ketsuNarrative').innerHTML = chronicle();
   $('ketsuDialog').showModal();
   $('ketsuBody').scrollTop = 0;

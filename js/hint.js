@@ -30,6 +30,7 @@ export function showHint({ quiet = false } = {}) {
     if (!quiet) say('Está tudo certo. Pode seguir!');
     return;
   }
+  if (state.act !== 'ki') state.hinted = true;
   const { id, p } = move;
   state.selectedId = id;
   state.hint = move;

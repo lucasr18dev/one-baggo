@@ -12,6 +12,8 @@ export const state = {
   pending: [],     // Ten: peças que precisam entrar
   sacrificed: [],  // Ten: peças deixadas para trás
   broughtIds: [],  // extras que estavam na mala ao entrar no Ten
+  displaced: [],   // extras que o imprevisto tirou do lugar
+  hinted: false,   // pediu dica fora do aquecimento
   rots: {},        // última rotação de cada peça
   selectedId: null,
   hoverCell: null,

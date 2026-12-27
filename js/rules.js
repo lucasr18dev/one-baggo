@@ -145,12 +145,35 @@ export function setupTen() {
       state.pending.push(id);
     }
   }
+  state.displaced = state.pending.filter(id => !isBase(id));
 }
 
 // Extra derrubado pelo imprevisto que não voltou para a mala conta como corte.
 export function closeTen() {
   state.sacrificed.push(...state.pending);
   state.pending = [];
+}
+
+// A viagem terminada, do jeito que os selos perguntam (album.js).
+export function tripResult() {
+  const ids = Object.keys(state.placed);
+  const { rule, best, items } = day();
+  const points = score();
+  const used = ids.reduce((sum, id) => sum + itemDef(id).cells.length, 0);
+  const has = object => ids.some(id => itemDef(id).object === object);
+  return {
+    rule, best, points, has,
+    stars: stars(points, day()),
+    items: extrasCount(),
+    cuts: state.sacrificed.length,
+    free: state.rows * state.cols - state.deadCells.length - used,
+    spare: state.maxWeight - evaluate().weight,
+    displaced: state.displaced.length,
+    allBack: state.displaced.every(id => state.placed[id]),
+    elec: ids.some(id => itemDef(id).tags.includes('elec')),
+    leftHome: object => !has(object) && Object.keys(items).some(id => items[id].object === object && !state.sacrificed.includes(id)),
+    hinted: state.hinted
+  };
 }
 
 // ---- Jogadas ----

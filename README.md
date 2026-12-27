@@ -22,6 +22,10 @@ O dia vira à meia-noite de Brasília, pela hora do servidor que entrega o jogo 
 - `js/pieces.js`: banco de formas e objetos.
 - `tools/gerar.js` e `tools/solver.js`: sorteio, filtros de qualidade e solver. Rodam só no computador, não no jogo.
 
+## Selos
+
+Os 23 selos, com nome, texto e condição, ficam em `js/album.js`; a arte de cada um é `img/badges/{id}.webp`. Os selos ganhos e os dias já jogados ficam salvos no navegador do jogador.
+
 ## Publicação
 
 O GitHub Actions publica a branch `main` no GitHub Pages a cada envio. No repositório, confirme em **Settings → Pages** que a origem está configurada como **GitHub Actions**.
