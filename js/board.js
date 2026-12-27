@@ -1,5 +1,5 @@
-import { state, day, itemTags, isLocked, isBase, getRot, heldId } from './state.js';
-import { cellsOf, canPlace, evaluate, simPlaced, isDead, isBuilt } from './rules.js';
+import { state, day, itemDef, itemTags, isLocked, isBase, getRot, heldId } from './state.js';
+import { cellsOf, canPlace, evaluate, simPlaced, isDead, isBuilt, isLive } from './rules.js';
 import { svgIcon, pieceSvg, tagOf } from './art.js';
 import { $, el } from './dom.js';
 
@@ -43,6 +43,7 @@ function pieceNode(id, p, ev) {
   const [lr, lc] = ends.at(-1);
   node.append(box('corner', fr - p.r, fc - p.c, 1, 1, badge(id, ev)));
   if (isBase(id)) node.append(box('corner end', lr - p.r, lc - p.c, 1, 1, `<span class="pin">${svgIcon('tag')}</span>`));
+  else if (itemDef(id).value) node.append(box('corner end', lr - p.r, lc - p.c, 1, 1, `<span class="pin">${itemDef(id).value}</span>`));
   return node;
 }
 
@@ -67,6 +68,20 @@ const sparkNode = ({ r1, c1, r2, c2 }) => {
 };
 const pinNode = ({ r, c, dir }) => box(`brace ${dir}`, r, c);
 
+// Contorno da silhueta: o mesmo traço por fora e em volta do buraco, porque buraco também é borda.
+function edgeNodes() {
+  const nodes = [];
+  for (let r = 0; r < state.rows; r++) {
+    for (let c = 0; c < state.cols; c++) {
+      if (!isLive(r, c)) continue;
+      for (const [nr, nc, dir] of [[r - 1, c, 'top'], [r + 1, c, 'bottom'], [r, c - 1, 'left'], [r, c + 1, 'right']]) {
+        if (!isLive(nr, nc)) nodes.push(box(`edge ${dir}`, r, c));
+      }
+    }
+  }
+  return nodes;
+}
+
 function layer(cls, nodes) {
   const node = el('layer ' + cls);
   node.append(...nodes);
@@ -89,6 +104,6 @@ export function renderBoard() {
     .filter(([id]) => !(state.dragging?.active && state.dragging.id === id))
     .map(([id, p]) => pieceNode(id, p, ev));
 
-  board.replaceChildren(layer('cells', cells), layer('pieces', pieces),
+  board.replaceChildren(layer('cells', [...cells, ...(state.act !== 'ki' ? edgeNodes() : [])]), layer('pieces', pieces),
     layer('fx', [...targetNodes(ev), ...ev.sparks.map(sparkNode), ...ev.bracePins.map(pinNode)]));
 }

@@ -1,5 +1,4 @@
 // Regras do jogo, sem DOM: roda também no Node (test/rules.test.js).
-import { DAYS } from './days.js';
 import { state, day, ten, itemDef, itemTags, getRot, heldId, isLocked, isBase, stripLists } from './state.js';
 
 export function rotateCells(cells, deg) {
@@ -23,6 +22,8 @@ export const isDead = (r, c) => state.deadCells.some(([dr, dc]) => dr === r && d
 // Bloqueio de fábrica da mochila, e não do imprevisto.
 export const isBuilt = (r, c) => state.act !== 'ki' && day().sho.dead.some(([dr, dc]) => dr === r && dc === c);
 
+export const isLive = (r, c) => inGrid(r, c) && !isDead(r, c);
+
 export function extrasCount() {
   return Object.keys(state.placed).filter(id => !isBase(id)).length;
 }
@@ -38,7 +39,7 @@ function occupancy(map) {
 export function canPlace(id, p) {
   const { [id]: _, ...others } = state.placed;
   const occ = occupancy(others);
-  return cellsOf(id, p).every(([r, c]) => inGrid(r, c) && !isDead(r, c) && !occ[key(r, c)]);
+  return cellsOf(id, p).every(([r, c]) => isLive(r, c) && !occ[key(r, c)]);
 }
 
 export function evaluate(map = state.placed) {
@@ -67,14 +68,15 @@ export function evaluate(map = state.placed) {
       for (const [r, c] of cells) {
         for (const [nr, nc, dir] of [[r - 1, c, 'top'], [r + 1, c, 'bottom'], [r, c - 1, 'left'], [r, c + 1, 'right']]) {
           const oid = cellMap[key(nr, nc)];
-          if (!inGrid(nr, nc) || isDead(nr, nc) || (oid && oid !== id)) {
+          if (!isLive(nr, nc) || (oid && oid !== id)) {
             braceCounts[id]++;
             bracePins.push({ r, c, dir });
           }
         }
       }
     } else if (rule === 'access' && tags.includes('access')) {
-      const touches = cells.some(([r, c]) => r === 0 || r === state.rows - 1 || c === 0 || c === state.cols - 1);
+      // Buraco também é borda: vale encostar em qualquer célula que não existe.
+      const touches = cells.some(([r, c]) => [[r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]].some(([nr, nc]) => !isLive(nr, nc)));
       if (!touches) accessFail.add(id);
     }
   }
@@ -117,21 +119,16 @@ export function setupAct(act) {
   setPlaced(a.init);
 }
 
-// Sorteia um imprevisto respeitando os pesos; roll vai de 0 a 1.
-export function pickTen(tens, roll = Math.random()) {
-  let left = roll * tens.reduce((sum, t) => sum + t.odds, 0);
-  return tens.findIndex(t => (left -= t.odds) < 0);
-}
+// Peça levada e deixada para trás no imprevisto custa um quinto do que vale.
+export const DISCARD_TAX = 0.2;
 
-const DAILY_START = Date.UTC(2026, 11, 26); // neste dia o desafio é o Dia 1
+const worth = ids => ids.reduce((sum, id) => sum + (itemDef(id).value ?? 0), 0);
+export const discardCost = id => worth([id]) * DISCARD_TAX;
+export const score = () => Math.max(0, worth(Object.keys(state.placed)) - worth([...state.pending, ...state.sacrificed]) * DISCARD_TAX);
 
-// Desafio diário: a data local escolhe a viagem e o imprevisto, iguais para todo mundo.
-export function dailyTrip(date = new Date()) {
-  // Relógio atrasado cai no Dia 1 em vez de quebrar.
-  const n = Math.max(0, (Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) - DAILY_START) / 864e5);
-  const dayIdx = n % DAYS.length;
-  return { dayIdx, tenIdx: Math.floor(n / DAYS.length) % DAYS[dayIdx].tens.length };
-}
+// Pontos para ganhar a estrela n + 1, como fração do ótimo provado pelo gerador.
+export const starGoal = (n, { best }) => Math.ceil(best * [.6, .83, .95][n]);
+export const stars = (points, daily) => [0, 1, 2].filter(n => points >= starGoal(n, daily)).length;
 
 export function setupTen() {
   const { spawn = [], dead = [], retag = null, maxWeight = state.maxWeight } = ten();

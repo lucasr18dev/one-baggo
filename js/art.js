@@ -1,6 +1,7 @@
 import { day, itemDef, itemTags } from './state.js';
 import { rotateCells } from './rules.js';
 import { ICONS } from './icons.js';
+import { RULE_TAGS } from './pieces.js';
 
 // Traço padrão da Lucide, dentro ou fora de uma peça.
 const strokes = name => `<g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS[name]}</g>`;
@@ -20,7 +21,6 @@ export const TAGS = {
   access:  { icon: 'hand-grab',   label: 'Zíper',      color: '#7443cf', ink: '#fff' }
 };
 const PLAIN = { color: '#6d7887', ink: '#fff' };
-const RULE_TAGS = { liquid_elec: ['liquid', 'elec'], brace: ['fragile'], access: ['access'], weight: [] };
 
 // Propriedade da peça que importa hoje, ou undefined.
 export const tagOf = id => TAGS[RULE_TAGS[day().rule].find(t => itemTags(id).includes(t))];
@@ -31,7 +31,6 @@ function look(id) {
   const k = (itemDef(id).weight - 4) / 14;
   return { color: `hsl(212 ${30 + k * 14}% ${78 - k * 42}%)`, ink: k < 0.45 ? '#1d2733' : '#fff' };
 }
-export const pieceColor = id => look(id).color;
 
 // Silhueta contínua em unidades de 100 por célula, com o ícone na célula de maior peso visual.
 export function pieceSvg(id, deg, { weight = false } = {}) {

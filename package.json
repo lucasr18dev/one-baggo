@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "start": "node server.js",
+    "gerar": "node tools/gerar.js",
     "test": "node --test test/*.test.js"
   }
 }

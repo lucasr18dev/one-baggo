@@ -1,6 +1,6 @@
-import { DAYS } from './days.js';
 import { state, day, itemDef, isBase, isLocked } from './state.js';
-import { evaluate, simPlaced, extrasCount, blocker, canRotate } from './rules.js';
+import { flagImg, wearFlag } from './flags.js';
+import { evaluate, simPlaced, extrasCount, blocker, canRotate, score, stars, starGoal } from './rules.js';
 import { TAGS, svgIcon, kg, fmtKg } from './art.js';
 import { renderBoard } from './board.js';
 import { renderPanel, itemMeta } from './panel.js';
@@ -17,16 +17,22 @@ export function renderAll() {
   renderPanel();
 }
 
+let shownTrip = '';
+
 export function renderHeader() {
   $('app').dataset.act = state.act;
-  document.body.dataset.day = day().id;
-  $('btnTrips').innerHTML = `<span><small>Dia ${state.dayIdx + 1} de ${DAYS.length}</small><b>${day().city}</b></span>${svgIcon('chevron-down')}`;
+  const { label, name, city, flag } = day();
+  wearFlag(flag);
+  const trip = `<small>${label} · ${name}</small><b><span>${city}</span>${flagImg(flag)}</b>`;
+  // Redesenhar a cada jogada faria a bandeira piscar.
+  if (trip !== shownTrip) $('trip').innerHTML = shownTrip = trip;
   const cur = ACTS.findIndex(a => a[0] === state.act);
   $('steps').innerHTML = `<span>${ACTS[cur][1]}</span><i>${ACTS.map((_, i) => `<b class="${i < cur ? 'done' : i === cur ? 'now' : ''}"></b>`).join('')}</i>`;
   $('steps').setAttribute('aria-label', `Etapa ${cur + 1} de ${ACTS.length}: ${ACTS[cur][1]}`);
 }
 
 const chip = t => `<span class="chip" style="--c:${TAGS[t].color};--k:${TAGS[t].ink}">${svgIcon(TAGS[t].icon)}</span>`;
+export const starsHtml = n => [0, 1, 2].map(i => svgIcon('star', i < n ? 'icon star won' : 'icon star')).join('');
 const count = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 
 export function renderRule() {
@@ -72,6 +78,15 @@ export function clearFlash() {
   clearTimeout(flashTimer);
 }
 
+// No Sho as estrelas ficam de fora: o imprevisto ainda vai mudar a conta.
+function scoreText() {
+  const points = score();
+  if (state.act === 'sho') return `<b>${points} pontos na mala</b><br>O que ficar na bandeja não volta mais.`;
+  const got = stars(points, day());
+  const next = got < 3 ? `Faltam ${starGoal(got, day()) - points} para a próxima estrela` : 'Tudo no lugar!';
+  return `<b>${starsHtml(got)} ${points} pontos</b><br>${next}`;
+}
+
 export function renderCoach() {
   const id = state.selectedId;
   let html = '';
@@ -80,8 +95,7 @@ export function renderCoach() {
     html = `<b>${itemDef(id).name}</b> · ${itemMeta(id)}${isBase(id) ? ` · <span class="need">${svgIcon('tag')} obrigatório</span>` : ''}`
       + (canRotate(id) ? '<br>Toque de novo para girar' : '');
   } else if (state.act === 'ki') html = day().ki.hint;
-  else if (state.act === 'sho') html = state.tray.length ? day().sho.hint : 'Tudo na mochila! Seguro máximo para o perrengue.';
-  else if (state.act === 'ten') html = blocker() || state.pending.length ? day().tenHint : 'Tudo no lugar de novo.';
+  else if (state.act !== 'ketsu') html = scoreText();
   $('coach').innerHTML = `<span>${html}</span>`;
 }
 
@@ -108,7 +122,7 @@ export function renderActions() {
   cta.className = 'cta' + (b ? '' : ' ready');
   cta.setAttribute('aria-disabled', !!b);
   cta.style.setProperty('--done', state.act === 'sho' ? Math.min(1, extras / 3) : 0);
-  cta.textContent = !b ? (state.act === 'sho' ? `Fechar a mala com ${count(extras, 'extra', 'extras')}` : 'Seguir viagem')
+  cta.textContent = !b ? (state.act === 'sho' ? `Fechar a mala com ${count(extras, 'item', 'itens')}` : 'Seguir viagem')
     : b.kind === 'missing' ? `Falta na mala: ${itemDef(b.id).name}`
     : 'Resolva o alerta para seguir';
 }

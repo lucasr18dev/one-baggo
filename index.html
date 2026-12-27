@@ -7,18 +7,20 @@
   <title>Baggit - The One-Bag Ultimate Challenge!</title>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Darumadrop+One&family=Onest&display=swap" />
-  <link rel="stylesheet" href="style.css?v=3" />
+  <link rel="stylesheet" href="style.css?v=9" />
 </head>
 <body>
   <div class="app home" id="home">
+    <time class="today" id="today"></time>
+    <p class="reset" id="reset" hidden>Próximo desafio em <b id="countdown"></b></p>
     <h1 class="logo">BAGGIT!</h1>
-    <button class="cta ready" id="btnDaily">Ir pro desafio diário</button>
+    <button class="cta ready" id="btnDaily">JOGAR</button>
     <button class="credits" id="btnCredits" aria-haspopup="dialog">Developed by LittleLucas</button>
   </div>
 
   <div class="app" id="app" hidden>
     <header class="hud">
-      <button class="hud-trip" id="btnTrips" aria-haspopup="dialog"></button>
+      <div class="hud-trip" id="trip"></div>
       <div class="steps" id="steps" role="img"></div>
       <button class="icon-btn" id="btnMute"></button>
     </header>
@@ -47,7 +49,7 @@
   <div class="turn-phone">Gire o celular: a mala é feita em pé.</div>
 
   <dialog class="sheet twist" id="tenDialog" aria-labelledby="tenTitle">
-    <div class="scene" id="tenScene"></div>
+    <div class="scene"><img src="img/scenes/threat-fire.webp" alt="" width="1200" height="900"></div>
     <div class="sheet-body">
       <h2 id="tenTitle"></h2>
       <p id="tenText"></p>
@@ -58,38 +60,13 @@
   <dialog class="sheet full" id="ketsuDialog" aria-labelledby="ketsuTitle">
     <div class="sheet-scroll" id="ketsuBody">
       <div class="scene" id="ketsuScene"></div>
-      <div class="sheet-body">
-        <div class="postcard">
-          <div>
-            <h2 id="ketsuTitle"></h2>
-            <p id="ketsuNarrative"></p>
-          </div>
-          <div class="ketsu-mini" id="ketsuMini"></div>
-        </div>
+      <div class="sheet-body result">
+        <h2 class="stars" id="ketsuTitle" role="img"></h2>
+        <p id="ketsuNarrative"></p>
         <div class="seals" id="ketsuSeals"></div>
-        <div id="ketsuHidden"></div>
-        <div class="row">
-          <button class="btn" id="btnReplay">Refazer esta mala</button>
-          <button class="btn" id="btnCopy">Copiar relato</button>
-        </div>
       </div>
     </div>
-    <div class="sheet-foot"><button class="cta ready" id="btnNextDay"></button></div>
-  </dialog>
-
-  <dialog class="sheet full" id="tripsDialog" aria-labelledby="tripsTitle">
-    <div class="sheet-head">
-      <h2 id="tripsTitle">Viagens</h2>
-      <span id="albumCount"></span>
-      <button class="icon-btn" id="btnCloseTrips" aria-label="Fechar"></button>
-    </div>
-    <div class="sheet-scroll">
-      <div class="sheet-body" id="tripsList"></div>
-      <div class="sheet-body quiet">
-        <button class="btn" id="btnExample">Ver uma solução deste ato</button>
-        <button class="btn danger" id="btnClearAlbum">Limpar álbum</button>
-      </div>
-    </div>
+    <div class="sheet-foot"><button class="cta ready" id="btnReplay">Refazer esta mala</button></div>
   </dialog>
 
   <dialog class="sheet" id="creditsDialog" aria-labelledby="creditsTitle">

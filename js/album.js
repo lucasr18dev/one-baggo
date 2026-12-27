@@ -1,8 +1,8 @@
-import { DAYS, GLOBAL_SEALS } from './days.js';
-import { state } from './state.js';
-import { svgIcon } from './art.js';
-import { sceneSvg } from './scenes.js';
-import { $, el } from './dom.js';
+// Selos da tela final, e a memória de quais a pessoa já ganhou.
+export const SEALS = [
+  { id: 'g_zero', title: 'Mala Cirúrgica',   desc: 'Atravessou o perrengue (Ten) com 0 cortes.', check: cuts => cuts.length === 0 },
+  { id: 'g_cut',  title: 'Desapego Forçado', desc: 'Sacrificou algo querido pra fechar o zíper.', check: cuts => cuts.length > 0 }
+];
 
 // Mesma chave do v04: não renomear, ou o álbum salvo se perde.
 const STORAGE_KEY = 'onebag_grid_v4_seals';
@@ -27,27 +27,3 @@ export function saveAlbum() {
 // O título já vem escrito no badge; o arquivo leva o id do selo.
 export const sealHtml = s =>
   `<img src="img/badges/${s.id}.webp" alt="${s.title}" width="240" height="328"><span>${s.desc}</span>`;
-
-// O ícone é a pista: aponta o item, sem contar a história.
-export const hiddenSeals = d => `<div class="clues">${d.seals
-  .filter(s => !album.has(s.id)).map(s => `<span class="clue">${svgIcon(s.icon)}</span>`).join('')}</div>`;
-
-export function renderTrips() {
-  $('tripsList').replaceChildren(...DAYS.map((d, i) => {
-    const found = d.seals.filter(s => album.has(s.id));
-    const here = i === state.dayIdx;
-    return el('trip' + (here ? ' here' : ''), `
-      <button class="trip-go" data-day="${i}">
-        <span class="scene">${sceneSvg(d.id)}</span>
-        <span class="trip-name"><b>${d.city}</b><small>${here ? 'Você está aqui. Toque para recomeçar' : `Dia ${i + 1}`}</small></span>
-        <span class="trip-count">${found.length}/${d.seals.length}</span>
-      </button>
-      <details><summary>Histórias</summary>
-        <div>${d.dispatch}</div>
-        <div class="seals small">${found.map(s => `<div class="seal shown">${sealHtml(s)}</div>`).join('')}</div>
-        ${found.length < d.seals.length ? hiddenSeals(d) : ''}
-      </details>`);
-  }));
-  const all = [...DAYS.flatMap(d => d.seals), ...GLOBAL_SEALS];
-  $('albumCount').textContent = `${all.filter(s => album.has(s.id)).length} de ${all.length} histórias`;
-}

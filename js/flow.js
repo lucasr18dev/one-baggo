@@ -1,20 +1,18 @@
 // Ki -> Sho -> Ten -> Ketsu
-import { DAYS } from './days.js';
-import { state, day, ten } from './state.js';
-import { setupAct, setupTen, closeTen, pickTen, setPlaced, kiSolved, blocker, remember } from './rules.js';
+import { state, ten } from './state.js';
+import { setupAct, setupTen, closeTen, kiSolved, blocker } from './rules.js';
 import { renderAll, renderHeader, say, clearFlash } from './render.js';
 import { clearHint, waitThenHint } from './hint.js';
 import { clearRevealTimers, openKetsu } from './ketsu.js';
-import { sceneSvg } from './scenes.js';
 import { SFX } from './audio.js';
 import { $, replay } from './dom.js';
 
 let kiTimer = null;
 
-export function startDay(idx, act = 'ki', tenIdx = pickTen(DAYS[idx].tens)) {
+export function startDay(day, act = 'ki') {
   clearRevealTimers();
   clearHint(); // antes de trocar o dia: ele redesenha com as peças do dia atual
-  Object.assign(state, { dayIdx: idx, tenIdx, rots: {}, broughtIds: [] });
+  Object.assign(state, { day, rots: {}, broughtIds: [] });
   loadAct(act);
 }
 
@@ -56,7 +54,6 @@ export function advance() {
 function enterTen() {
   SFX.stamp();
   setupTen();
-  $('tenScene').innerHTML = sceneSvg(day().id, ten().id);
   $('tenTitle').textContent = ten().name;
   $('tenText').innerHTML = `${ten().story}<br><br><b>${ten().effect}</b>`;
   renderAll();
@@ -68,7 +65,7 @@ export function revealTwist() {
   replay($('app'), 'fresh');
   setTimeout(() => $('app').classList.remove('fresh'), 2700);
   const moved = state.pending.length - (ten().spawn?.length ?? 0);
-  say(moved ? `${moved} ${moved === 1 ? 'item deslocado' : 'itens deslocados'} pela área bloqueada!` : ten().short);
+  say(moved ? `${moved} ${moved === 1 ? 'item deslocado' : 'itens deslocados'} pela área bloqueada!` : ten().effect);
 }
 
 function enterKetsu() {
@@ -77,22 +74,4 @@ function enterKetsu() {
   state.selectedId = null;
   renderHeader();
   openKetsu();
-}
-
-export function applyExample() {
-  const act = state.act === 'ten' ? ten() : day()[state.act];
-  if (!act) return;
-  clearHint();
-  remember();
-  setPlaced(act.example);
-  const missing = ids => ids.filter(id => !state.placed[id]);
-  if (state.act === 'ten') {
-    state.pending = [];
-    state.sacrificed = missing(state.broughtIds);
-  } else {
-    state.tray = missing(act.tray);
-  }
-  SFX.snap();
-  renderAll();
-  checkKiAutoAdvance();
 }
