@@ -162,7 +162,11 @@ export function initInput() {
     const d = state.dragging;
     if (!d || !e.isPrimary) return;
     if (!d.active) {
-      if (Math.hypot(e.clientX - d.startX, e.clientY - d.startY) < 8) return;
+      const dx = e.clientX - d.startX, dy = e.clientY - d.startY;
+      if (Math.hypot(dx, dy) < 8) return;
+      // O primeiro movimento decide e trava: de lado rola a fileira até soltar o dedo, para cima pega a peça.
+      const tray = $('tray');
+      if (d.touch && d.source === 'tray' && tray.scrollWidth > tray.clientWidth && Math.abs(dx) > Math.abs(dy)) return void endDrag();
       startFloat(d);
     }
     moveFloat(d, e);
@@ -182,9 +186,8 @@ export function initInput() {
 
   // Ligação, gesto do sistema: a peça volta para onde estava.
   window.addEventListener('pointercancel', () => {
-    if (!state.dragging) return;
-    endDrag();
-    renderAll();
+    // Sem peça no ar, foi só a fileira rolando: redesenhar interromperia a rolagem.
+    if (state.dragging && endDrag().d.active) renderAll();
   });
 
   $('gridBoard').addEventListener('click', e => {

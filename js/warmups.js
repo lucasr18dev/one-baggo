@@ -36,7 +36,7 @@ export const WARMUPS = {
     }
   },
   brace: {
-    ruleText: 'Todo item frágil precisa encostar em 2+ lados (borda, parede ou outra peça).',
+    ruleText: 'Itens frágeis precisam ficar apoiados em pelo menos 2 lados (borda, divisória ou outro item).',
     items: { lente: { name: 'Lente', icon: 'aperture', cells: [[0,0],[0,1],[1,0]], tags: ['fragile'], base: true } },
     ki: {
       rows: 4, cols: 4,

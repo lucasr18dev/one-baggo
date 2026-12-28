@@ -2,6 +2,7 @@
 import { state, ten } from './state.js';
 import { setupAct, setupTen, closeTen, kiSolved, blocker } from './rules.js';
 import { renderAll, renderHeader, say, clearFlash } from './render.js';
+import { reveal } from './panel.js';
 import { clearHint, waitThenHint } from './hint.js';
 import { clearRevealTimers, openKetsu } from './ketsu.js';
 import { logStart, logPhase, logCount } from './log.js';
@@ -47,6 +48,7 @@ export function advance() {
     // Em vez de um botão morto, aponta o que está faltando.
     SFX.buzz();
     replay($('btnPrimary'), 'nudge');
+    if (b.kind === 'missing') reveal(b.id);
     replay(b.kind === 'rule' ? $('rule') : $('tray'), 'nudge');
     return;
   }

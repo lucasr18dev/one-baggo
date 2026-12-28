@@ -4,6 +4,7 @@ import { cellsOf, suggestMove } from './rules.js';
 import { svgIcon } from './art.js';
 import { renderBoard } from './board.js';
 import { renderAll, say } from './render.js';
+import { reveal } from './panel.js';
 import { $, el } from './dom.js';
 
 let hand = null;
@@ -40,6 +41,7 @@ export function showHint({ quiet = false } = {}) {
     say(!p ? `Tente viajar sem: ${itemDef(id).name}` : turned ? `Gire e encaixe aqui: ${itemDef(id).name}` : `Tente aqui: ${itemDef(id).name}`);
   }
 
+  reveal(id);
   const from = center(document.querySelector(`[data-id="${id}"]`));
   let to;
   if (p) {

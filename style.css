@@ -9,6 +9,7 @@
   --glass: rgb(12 12 16 / .74); /* preto translúcido: legível sobre a mochila branca */
   --ok: #117a53;
   --bad: #cf2338;
+  --pad: 10px; /* respiro padrão: bordas da tela, caixas, folhas e o espaço entre elas */
   --safe-t: env(safe-area-inset-top, 0px);
   --safe-b: env(safe-area-inset-bottom, 0px);
   font-family: "Darumadrop One", ui-rounded, "SF Pro Rounded", "Nunito", system-ui, "Segoe UI", Roboto, sans-serif;
@@ -35,13 +36,14 @@ h2, h3, p { margin: 0; }
   height: 100dvh;
   max-width: 480px;
   margin: 0 auto;
-  padding: calc(8px + var(--safe-t)) 12px calc(10px + var(--safe-b));
+  padding: calc(var(--pad) + var(--safe-t)) var(--pad) calc(var(--pad) + var(--safe-b));
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--pad);
   isolation: isolate;
   background: var(--scene);
   transition: background .5s;
+  position: relative;
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
@@ -64,7 +66,7 @@ h2, h3, p { margin: 0; }
 
 .rule {
   min-height: 52px;
-  padding: 8px 12px;
+  padding: var(--pad);
   border-radius: 14px;
   background: var(--scene-deep);
   display: flex;
@@ -86,7 +88,12 @@ h2, h3, p { margin: 0; }
 .scale i { position: absolute; inset: 0 auto 0 0; border-radius: 6px; background: #fff; transition: width .16s; }
 .scale u { position: absolute; top: -4px; bottom: -4px; width: 4px; margin-left: -2px; border-radius: 2px; background: #ffd23f; box-shadow: 0 0 0 2px var(--scene-deep); transition: left .9s cubic-bezier(.3, 1.4, .5, 1); }
 
-.coach { min-height: 38px; padding: 5px 12px; border-radius: 12px; background: var(--glass); display: grid; place-content: center; text-align: center; font-size: 15px; line-height: 1.25; text-wrap: balance; }
+/* O erro fica por cima da regra, que segue ocupando o lugar: a faixa não muda de altura e a mala não pula. */
+.rule-text { display: grid; align-items: center; }
+.rule-text > * { grid-area: 1 / 1; }
+.rule-text > :not(:last-child) { visibility: hidden; }
+
+.coach { min-height: 38px; padding: var(--pad); border-radius: 12px; background: var(--glass); display: grid; place-content: center; text-align: center; font-size: 15px; line-height: 1.25; text-wrap: balance; }
 .need { white-space: nowrap; }
 .need .icon { display: inline; vertical-align: -.25em; }
 
@@ -108,7 +115,7 @@ h2, h3, p { margin: 0; }
   pointer-events: none;
 }
 .case {
-  --cell: min(calc((100cqw - 14px) / var(--cols)), calc((100cqh - 14px) / var(--rows)), 78px);
+  --cell: min(calc((100cqw - 34px) / var(--cols)), calc((100cqh - 34px) / var(--rows)), 78px);
   --line: rgb(255 255 255 / .2);
   padding: 6px;
   border: 1px solid var(--line);
@@ -173,24 +180,42 @@ h2, h3, p { margin: 0; }
 .credits { grid-area: 3 / 1; align-self: end; min-height: 44px; padding: 0 12px; font: 400 14px Onest, system-ui, sans-serif; }
 
 /* ---------- Zona do polegar ---------- */
-.tools { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.tools { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--pad); }
 .tool { min-height: 48px; border-radius: 12px; background: var(--glass); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; font-size: 13px; font-weight: 700; }
 .tool .icon { width: 21px; height: 21px; }
 .tool:active { background: rgb(12 12 16 / .95); }
 .tool:disabled { cursor: default; }
 .tool:disabled > * { opacity: .45; }
 
+/* O toque das setas usa a margem da tela, para sobrar largura para as peças; o triângulo respeita a margem. */
+.shelf { margin-inline: calc(var(--pad) * -1); display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; }
+.pager { grid-column: 1 / -1; justify-self: center; min-height: 19px; padding: 2px var(--pad) 0; border-radius: 10px 10px 0 0; background: var(--scene-deep); font-size: 13px; line-height: 17px; }
+.pager:empty { visibility: hidden; }
+.turn { width: 28px; height: 64px; display: grid; place-items: center start; font-size: 15px; }
+#btnPrev { justify-items: end; }
+.turn g { fill: currentColor; }
+.turn:disabled { opacity: .3; cursor: default; }
+#btnPrev .icon { transform: scaleX(-1); }
+.app[data-act=ki] .shelf { margin-inline: 0; display: block; }
+.app[data-act=ki] :is(.turn, .pager) { display: none; }
 .tray {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  grid-auto-rows: clamp(62px, 10.4dvh, 88px);
-  gap: 6px;
-  padding: 6px;
+  grid: clamp(62px, 10.4dvh, 88px) / auto-flow calc((100% - 3 * var(--pad)) / 4);
+  gap: var(--pad);
+  padding: var(--pad);
+  overflow: auto hidden;
+  scroll-snap-type: x mandatory;
+  scroll-padding: var(--pad);
+  scrollbar-width: none;
+  overscroll-behavior: none;
+  touch-action: pan-x;
   border-radius: 16px;
   background: var(--scene-deep);
 }
 .tray.over { box-shadow: inset 0 0 0 3px #fff; }
-.slot { position: relative; padding: 5px 3px 4px; border-radius: 11px; background: var(--lining); color: var(--ink); display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: grab; touch-action: none; }
+.slot { position: relative; padding: 5px 3px 4px; border-radius: 11px; background: var(--lining); color: var(--ink); display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: grab; touch-action: pan-x; }
+/* Para só em página inteira, uma por vez. */
+.slot:nth-child(4n + 1) { scroll-snap-align: start; scroll-snap-stop: always; }
 .slot-art { flex: 1; width: 100%; min-height: 0; display: grid; place-items: center; }
 /* Todas na mesma escala, para comparar tamanhos de relance. */
 .slot-art .piece-art { width: calc(var(--w) * clamp(16px, 2.75dvh, 23px)); max-width: 94%; max-height: 100%; min-height: 0; }
@@ -215,9 +240,16 @@ h2, h3, p { margin: 0; }
 .cta.skip::before, .cta.ready::before { display: none; }
 .cta.ready { background: var(--ok); box-shadow: inset 0 -4px 0 rgb(0 0 0 / .22), 0 0 0 2px rgb(255 255 255 / .85); }
 .cta.ready:active { transform: translateY(2px); }
+.cta.hold { touch-action: none; }
+.cta.hold::before { display: block; background: rgb(0 0 0 / .35); transform: scaleX(0); }
+.cta.holding::before { transform: scaleX(1); transition: transform .8s linear; }
 
 /* Aquecimento: só o que importa agora fica na tela. */
 .app[data-act=ki] .tools { display: none; }
+/* Fazendo a mala: o aviso passa por cima do cabeçalho e some sozinho, sem tirar espaço da mala. */
+.app[data-act=sho] .coach { position: absolute; z-index: 1; grid-column: auto; top: calc(var(--pad) + var(--safe-t)); left: var(--pad); right: 64px; min-height: 0; padding: 0; background: none; place-content: stretch; pointer-events: none; }
+.app[data-act=sho] .coach span { min-height: 44px; padding: 3px var(--pad); border-radius: 12px; background: #0c0c10; display: block; align-content: center; animation: gone .3s 2.6s forwards; }
+.app[data-act=sho] .coach span:empty { display: none; }
 
 .drag-float { position: fixed; left: 0; top: 0; z-index: 50; pointer-events: none; filter: drop-shadow(0 10px 8px rgb(0 0 0 / .35)); }
 .hand { position: fixed; left: -14px; top: -4px; z-index: 60; width: 42px; pointer-events: none; }
@@ -227,7 +259,7 @@ h2, h3, p { margin: 0; }
 /* O imprevisto pisca três vezes depois do aviso, para a mudança não passar batida. */
 .fresh .slot.must, .fresh .cell.dead:not(.built)::before, .fresh .retagged, .fresh .rule { animation: notice .8s 3; }
 
-/* ---------- Depois do aquecimento: a mala é a silhueta das células, e a bandeja leva até 15 peças ---------- */
+/* ---------- Depois do aquecimento: a mala é a silhueta das células ---------- */
 .app:not([data-act=ki]) .case { border-color: transparent; background: none; box-shadow: none; }
 /* O vidro do .case, só que recortado na silhueta. */
 .app:not([data-act=ki]) .cell:not(.dead) { background: var(--glass); }
@@ -240,12 +272,12 @@ h2, h3, p { margin: 0; }
 .edge.top::before { top: -1px; } .edge.bottom::before { bottom: -1px; }
 .edge.left::before { left: -1px; } .edge.right::before { right: -1px; }
 .slot-pts { position: absolute; bottom: 3px; left: 3px; padding: 0 5px; border-radius: 8px; background: var(--ink); color: #fff; font-size: 12px; line-height: 17px; }
-.app:not([data-act=ki]) .tray { --row: clamp(44px, 7.2dvh, 64px); grid-template-columns: repeat(5, 1fr); grid-auto-rows: var(--row); gap: 5px; min-height: calc(var(--rows) * (var(--row) + 5px) + 12px); }
+.app:not([data-act=ki]) .tray { grid-template-rows: clamp(72px, 11.6dvh, 104px); }
 .app:not([data-act=ki]) .slot { padding: 4px 3px 21px; }
 .app:not([data-act=ki]) .slot-art { place-items: center; padding: 0; }
 .app:not([data-act=ki]) .slot-art .piece-art { width: auto; height: 100%; max-width: 90%; }
 .app:not([data-act=ki]) .slot-mark { top: auto; bottom: 3px; }
-/* Sem espaço para 15 nomes: o ícone identifica e o nome aparece ao tocar na peça. */
+/* O ícone identifica, e o nome aparece ao tocar na peça. */
 .app:not([data-act=ki]) .slot-name { display: none; }
 
 /* ---------- Folhas ---------- */
@@ -254,7 +286,7 @@ h2, h3, p { margin: 0; }
 .sheet[open] { animation: rise .28s cubic-bezier(.2, .9, .3, 1); }
 .sheet.full[open] { height: 100dvh; border-radius: 0; display: flex; flex-direction: column; }
 .sheet-scroll { flex: 1; overflow: hidden auto; overscroll-behavior: contain; }
-.sheet-body { padding: 18px 18px calc(18px + var(--safe-b)); display: grid; gap: 14px; }
+.sheet-body { padding: var(--pad) var(--pad) calc(var(--pad) + var(--safe-b)); display: grid; gap: 14px; }
 .sheet h2 { font-size: 26px; line-height: 1.08; }
 .sheet h3 { font-size: 17px; }
 .sheet p { font-size: 16px; line-height: 1.45; }
@@ -263,7 +295,7 @@ h2, h3, p { margin: 0; }
 .scene:has(.scene-flag) { display: flex; align-items: center; justify-content: center; background: var(--scene-deep); }
 .scene .scene-flag { width: auto; height: 62%; border-radius: 8px; box-shadow: 0 6px 18px rgb(0 0 0 / .4); }
 .sheet > .scene, .sheet-scroll > .scene { height: clamp(140px, 25dvh, 210px); }
-.sheet-head { display: flex; align-items: center; gap: 10px; padding: calc(8px + var(--safe-t)) 8px 8px 18px; border-bottom: 1px solid var(--cell-line); }
+.sheet-head { display: flex; align-items: center; gap: 10px; padding: calc(var(--pad) + var(--safe-t)) var(--pad) var(--pad); border-bottom: 1px solid var(--cell-line); }
 .sheet .cta { color: #fff; }
 
 .sheet-head h2 + .icon-btn { margin-left: auto; }
@@ -287,7 +319,7 @@ a.cta { display: grid; place-items: center; text-decoration: none; }
 .stars .star:nth-child(3) { animation-delay: .32s; }
 .result p { max-width: 36ch; text-wrap: balance; }
 .points { display: block; font-size: 32px; line-height: 1.2; }
-.sheet-foot { padding: 10px 18px calc(14px + var(--safe-b)); }
+.sheet-foot { padding: var(--pad) var(--pad) calc(var(--pad) + var(--safe-b)); }
 
 
 /* Até quatro por linha; menos que isso fica no centro, do mesmo tamanho. */
@@ -309,10 +341,11 @@ a.cta { display: grid; place-items: center; text-decoration: none; }
 /* Celular com as barras do navegador abertas: a mala tem prioridade,
    e as ferramentas passam a dividir a linha com o botão principal. */
 @media (max-height: 780px) {
-  .app { display: grid; grid-template: auto auto auto minmax(0, 1fr) auto auto / auto minmax(0, 1fr); gap: 6px; }
+  .app { display: grid; grid-template: auto auto auto minmax(0, 1fr) auto auto / auto minmax(0, 1fr); }
   .app > * { grid-column: 1 / -1; }
   .stage { grid-row: 4; }
-  .tray { grid-row: 5; grid-auto-rows: clamp(50px, 8.4dvh, 64px); gap: 5px; padding: 5px; }
+  .shelf { grid-row: 5; }
+  .tray { grid-template-rows: clamp(50px, 8.4dvh, 64px); }
   .slot-art { place-items: center start; padding-left: 6px; }
   .slot-art .piece-art { width: calc(var(--w) * clamp(12px, 2.1dvh, 16px)); }
   .slot-name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11.5px; line-height: 1.2; letter-spacing: -.03em; }
@@ -320,9 +353,11 @@ a.cta { display: grid; place-items: center; text-decoration: none; }
   .tool { font-size: 11px; letter-spacing: -.02em; min-height: 50px; }
   .app > .cta { grid-row: 6; grid-column: 2; min-height: 50px; padding: 4px 8px; font-size: 15px; line-height: 1.12; text-wrap: balance; }
   .app[data-act=ki] .cta { grid-column: 1 / -1; }
-  .rule { min-height: 46px; padding-block: 5px; font-size: 14px; }
+  .rule { min-height: 46px; font-size: 14px; }
   .coach { min-height: 35px; font-size: 14px; }
 }
+/* Tela muito baixa: o respiro cede para a mala continuar tocável. */
+@media (max-height: 620px) { :root { --pad: 6px; } }
 
 .nudge { animation: nudge .35s; }
 @keyframes nudge { 25% { transform: translateX(-6px); } 50% { transform: translateX(6px); } 75% { transform: translateX(-3px); } }
@@ -332,6 +367,7 @@ a.cta { display: grid; place-items: center; text-decoration: none; }
 @keyframes pop { 40% { transform: scale(1.04); } }
 @keyframes notice { 50% { filter: brightness(1.7); transform: scale(1.05); } }
 @keyframes win { from { transform: scale(0) rotate(-40deg); } }
+@keyframes gone { to { opacity: 0; } }
 @keyframes rise { from { transform: translateY(40px); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }

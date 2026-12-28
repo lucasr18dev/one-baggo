@@ -1,4 +1,4 @@
-// Bandeja: cada item tem um lugar fixo, então ninguém precisa procurar de novo.
+// Bandeja: uma fileira com quatro peças por vez. Cada item tem um lugar fixo, então ninguém precisa procurar de novo.
 import { state, day, itemDef, isBase, isLocked, getRot } from './state.js';
 import { discardCost } from './rules.js';
 import { svgIcon, kg, fmtKg, pieceSvg, tagOf } from './art.js';
@@ -27,17 +27,44 @@ function slot(id, cls = '', note = '') {
   node.setAttribute('aria-label', `${itemDef(id).name}, ${itemMeta(id)}${inBag ? ', na mala' : ''}`);
   if (inBag) node.dataset.ref = id;
   else Object.assign(node.dataset, { id, source: 'tray' });
+  // Com a peça no ar, a fileira não rola. Fica na própria peça porque ela sai da tela, mas continua recebendo o toque.
+  node.addEventListener('touchmove', e => { if (state.dragging?.active) e.preventDefault(); }, { passive: false });
   return node;
+}
+
+// Traz para a vista uma peça que está em outra página da fileira.
+export function reveal(id) {
+  const slots = [...$('tray').children];
+  const i = slots.findIndex(s => s.dataset.id === id);
+  if (i >= 0) slots[i - i % 4].scrollIntoView({ inline: 'start', block: 'nearest' });
+}
+
+export function renderPager() {
+  const { scrollLeft, clientWidth, scrollWidth } = $('tray');
+  $('btnPrev').disabled = scrollLeft < 2;
+  $('btnNext').disabled = scrollLeft + clientWidth > scrollWidth - 2;
+  const pages = Math.ceil(scrollWidth / clientWidth);
+  // Para cima, porque a última página costuma rolar só um pedaço.
+  const page = 1 + Math.ceil((scrollLeft - 2) / clientWidth);
+  $('pager').textContent = pages > 1 ? `${page}/${pages}` : '';
 }
 
 export function renderPanel() {
   const tray = $('tray');
-  tray.style.setProperty('--rows', Math.ceil(day().sho.tray.length / 5));
+  fillTray(tray);
+  if (tray.dataset.act !== state.act) {
+    tray.dataset.act = state.act;
+    tray.scrollLeft = 0;
+  }
+  renderPager();
+}
+
+function fillTray(tray) {
   if (state.act === 'ten') {
     const slots = [...state.pending.map(id => isBase(id) ? slot(id, 'must', 'Entra') : slot(id)), ...state.sacrificed.map(id => slot(id, 'left', `-${discardCost(id)}`))];
-    if (slots.length < 5) {
+    if (slots.length < 4) {
       const free = el('tray-empty', 'Arraste para cá o que vai ficar para trás');
-      free.style.gridColumn = `span ${5 - slots.length}`;
+      free.style.gridColumn = `span ${4 - slots.length}`;
       slots.push(free);
     }
     tray.replaceChildren(...slots);

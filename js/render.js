@@ -59,7 +59,7 @@ export function renderRule() {
     brace: [chip('fragile'), count(loose, 'item frágil precisa', 'itens frágeis precisam') + ' de 2 apoios'],
     access: [chip('access'), count(ev.accessFail.size, 'item com zíper', 'itens com zíper') + ' longe da borda']
   }[rule];
-  box.innerHTML = `<span class="chips">${chips}</span><span>${ev.rulesOk ? ruleText : error}</span>`;
+  box.innerHTML = `<span class="chips">${chips}</span><span class="rule-text"><span>${ruleText}</span>${ev.rulesOk ? '' : `<span>${error}</span>`}</span>`;
 }
 
 let flash = null;
@@ -78,10 +78,8 @@ export function clearFlash() {
   clearTimeout(flashTimer);
 }
 
-// No Sho as estrelas ficam de fora: o imprevisto ainda vai mudar a conta.
 function scoreText() {
   const points = score();
-  if (state.act === 'sho') return `<b>${points} pontos na mala</b><br>O que ficar na bandeja não volta mais.`;
   const got = stars(points, day());
   const next = got < 3 ? `Faltam ${starGoal(got, day()) - points} para a próxima estrela` : 'Tudo no lugar!';
   return `<b>${starsHtml(got)} ${points} pontos</b><br>${next}`;
@@ -95,7 +93,7 @@ export function renderCoach() {
     html = `<b>${itemDef(id).name}</b> · ${itemMeta(id)}${isBase(id) ? ` · <span class="need">${svgIcon('tag')} obrigatório</span>` : ''}`
       + (canRotate(id) ? '<br>Toque de novo para girar' : '');
   } else if (state.act === 'ki') html = day().ki.hint;
-  else if (state.act !== 'ketsu') html = scoreText();
+  else if (state.act === 'ten') html = scoreText();
   $('coach').innerHTML = `<span>${html}</span>`;
 }
 
@@ -119,10 +117,10 @@ export function renderActions() {
   }
   const b = blocker();
   const extras = extrasCount();
-  cta.className = 'cta' + (b ? '' : ' ready');
+  cta.className = 'cta' + (b ? '' : state.act === 'sho' ? ' ready hold' : ' ready');
   cta.setAttribute('aria-disabled', !!b);
   cta.style.setProperty('--done', state.act === 'sho' ? Math.min(1, extras / 3) : 0);
-  cta.textContent = !b ? (state.act === 'sho' ? `Fechar a mala com ${count(extras, 'item', 'itens')}` : 'Seguir viagem')
+  cta.textContent = !b ? (state.act === 'sho' ? `Segure para fechar com ${count(extras, 'item', 'itens')}` : 'Seguir viagem')
     : b.kind === 'missing' ? `Falta na mala: ${itemDef(b.id).name}`
     : 'Resolva o alerta para seguir';
 }

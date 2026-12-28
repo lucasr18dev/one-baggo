@@ -4,12 +4,13 @@ import { dailyDay } from './daily.js';
 import { startDay, advance, revealTwist } from './flow.js';
 import { initInput, rotateSelected, removeSelected, undoMove } from './input.js';
 import { showHint } from './hint.js';
+import { renderPager } from './panel.js';
 import { revealAllSeals } from './ketsu.js';
 import { svgIcon } from './art.js';
 import { flagImg } from './flags.js';
 import { initLog, logAction, logCount } from './log.js';
 import { SFX } from './audio.js';
-import { $ } from './dom.js';
+import { $, replay } from './dom.js';
 
 function renderMute() {
   $('btnMute').innerHTML = svgIcon(SFX.enabled ? 'volume-2' : 'volume-x');
@@ -21,7 +22,31 @@ $('btnUndo').onclick = undoMove;
 $('btnRotate').onclick = rotateSelected;
 $('btnOut').onclick = () => removeSelected();
 $('btnHint').onclick = () => { logCount('dicas'); logAction(); showHint(); };
-$('btnPrimary').onclick = advance;
+
+for (const [btn, dir] of [['btnPrev', -1], ['btnNext', 1]]) {
+  $(btn).innerHTML = svgIcon('play');
+  $(btn).onclick = () => $('tray').scrollBy({ left: dir * $('tray').clientWidth, behavior: 'smooth' });
+}
+$('tray').onscroll = renderPager;
+
+// Fechar a mala não tem volta: só confirma segurando. O tempo é o mesmo do .holding no CSS.
+const cta = $('btnPrimary');
+let holdTimer = null;
+let held = false;
+const letGo = () => { clearTimeout(holdTimer); cta.classList.remove('holding'); };
+cta.onpointerdown = e => {
+  held = false;
+  if (e.button || !cta.matches('.hold')) return;
+  cta.classList.add('holding');
+  holdTimer = setTimeout(() => { letGo(); held = true; advance(); }, 800);
+};
+cta.onpointerup = cta.onpointerleave = cta.onpointercancel = letGo;
+cta.onclick = e => {
+  // detail 0 é teclado ou leitor de tela, que não têm como segurar.
+  if (!e.detail) return advance();
+  if (held) return; // o clique que sobra quando o dedo solta
+  if (cta.matches('.hold')) replay(cta, 'nudge'); else advance();
+};
 
 $('btnTenOk').onclick = () => $('tenDialog').close();
 $('tenDialog').onclose = revealTwist;
